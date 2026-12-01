@@ -259,7 +259,7 @@ form > label:not(:first-child) {
 }
 .sidebar-footer small {
   display: block;
-  font-family: var(--mono-font);
+  font-family: var(--body-font);
   font-size: 9px;
   margin-top: 5px;
 }
@@ -1247,7 +1247,7 @@ main {
 
 /* This week (Epic 1): the week's three things, ticks, past weeks and the pages from the start. */
 .thing-kind {
-  font-family: var(--mono-font);
+  font-family: var(--body-font);
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3031,4 +3031,16 @@ body:has(.demo-label) {
 }
 .not-active-actions .secondary {
   margin: 0;
+}
+
+.pilot-panels {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.pilot-panels .panel {
+  scroll-margin-top: 72px;
+}
+.pilot-panels p:last-child {
+  margin-bottom: 0;
 }

@@ -1,20 +1,22 @@
-# Week 20 | Make your app safer
+# Week 21 | Open the pilot
 
-Chilli moved the week’s media behind a membership check. The app reuses an open Checkout session and clears saved screen data when one account replaces another in the same browser. The database also tightens access to member records.
+Chilli planned a six-week pilot and tracked joining, ticks and posts. The founder’s area records six invitations and four joins. A member asked for a Tuesday reminder, so the founder added it to their plan and sends it by hand.
 
 ## Where to look
 
-- [Ranked issues and fixes](docs/course/week-20-fix-record.md)
-- [Media access at the server](apps/api/src/index.ts)
-- [Database isolation rules](supabase/migrations/20261129000200_member_isolation.sql)
-- [Local security check](scripts/course-security.mjs)
+- [Pilot plan and measures](docs/course/week-21-pilot.md)
+- [Feedback log](docs/course/week-21-feedback.md)
+- [Founder’s area](apps/web/src/features/founder/FounderArea.tsx)
+- [Local app guide](docs/course/local.md)
 
 ## How it was checked
 
-The course’s local security suite passed three cases against the local app and database, with Stripe requests mocked. A hosted phone repeat remained open.
+The course recorded the four joins. It left later tick and post counts unmeasured. The previous local security checks cover the app’s membership boundaries.
+
+To run the basic checks, install Node 22.19 or later and pnpm 10.33.2. Run `pnpm install --frozen-lockfile` and `pnpm typecheck` in this folder. The first install needs internet access unless the packages are cached. Type-checking needs no accounts or keys.
 
 The local course runner requires macOS and `lsof`.
 
 ## What comes next
 
-Week 21 records the pilot measures and what members said.
+Week 22 builds a warm prospect list in your contacts. Record why each person is a fit and take one next step.

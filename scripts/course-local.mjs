@@ -170,6 +170,7 @@ export async function openCourse(tag, { stripe = false, source = false } = {}) {
   });
   let cwd;
   let dockerOwned = false;
+  let fixtureWritten = false;
   let worker;
   let stop;
   const close = () =>
@@ -197,6 +198,7 @@ export async function openCourse(tag, { stripe = false, source = false } = {}) {
           cwd,
         });
       if (cwd) await rm(cwd, { recursive: true, force: true });
+      if (fixtureWritten) await rm(fixturePath, { force: true });
       await rm(lock, { recursive: true, force: true });
       process.removeListener("SIGINT", interrupted);
       process.removeListener("SIGTERM", interrupted);
@@ -298,7 +300,8 @@ export async function openCourse(tag, { stripe = false, source = false } = {}) {
       mode: 0o700,
       recursive: true,
     });
-    await writeFile(fixturePath, JSON.stringify(accounts));
+    await writeFile(fixturePath, JSON.stringify(accounts), { mode: 0o600 });
+    fixtureWritten = true;
     await chmod(fixturePath, 0o600);
     stage = "start the loopback Worker";
     const workerEnv = {
