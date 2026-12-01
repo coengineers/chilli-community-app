@@ -1,20 +1,19 @@
-# Week 17 | Payments and access
+# Week 18 | Test as your members would
 
-Chilli added a membership page for the £8 monthly offer and set aside up to 20 places. Stripe test Checkout starts the payment. A verified paid invoice opens the member pages. Cancelling keeps access until the paid period ends. A full refund removes access for that invoice.
+Chilli wrote a member walkthrough with expected results and graded earlier issues. The browser check follows the recipe, video, plant job, tick and photo post.
 
 ## Where to look
 
-- [Payments and access notes](docs/course/week-17-payments.md)
-- [Membership screen](apps/web/src/features/members/Access.tsx)
-- [Stripe connection](apps/api/src/modules/members/infrastructure/stripe.ts)
-- [Membership database rules](supabase/migrations/20261129000100_stripe_test_membership.sql)
+- [Walkthrough and issue list](docs/course/week-18-member-test.md)
+- [Browser check](scripts/course-main-path.mjs)
+- [Shared browser steps](scripts/course-browser.mjs)
 
 ## How it was checked
 
-Local practice accounts showed the locked and paid views. The later local suite used mock Stripe events. Sending and receiving real Stripe test events requires your own Stripe test credentials, price and HTTPS test address.
+The course’s local check passed in Chrome at 390 pixels wide. The tick and post were still there after reload. A fresh walkthrough with a person on a physical phone remained open.
 
 The local course runner requires macOS and `lsof`.
 
 ## What comes next
 
-Week 18 follows the member journey on a phone-sized screen.
+Week 19 fixes the clipped recipe title and records the launch checks.
