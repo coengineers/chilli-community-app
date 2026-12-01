@@ -24,4 +24,16 @@
       "head_sampling_rate": 1,
     },
   },
+  // Your app online, at its free test address. Used only by: pnpm run online
+  // The database's address, its public key and the app's own web address are NOT written here.
+  // They are set once in the hosting's own settings (APP_ORIGIN, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+  // and kept on every update. Without them the app answers "cannot connect", on purpose.
+  "env": {
+    "online": {
+      "name": "chilli-course-test",
+      "vars": {
+        "APP_ENV": "uat",
+      },
+    },
+  },
 }

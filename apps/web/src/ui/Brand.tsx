@@ -1,10 +1,19 @@
 import { brand } from "../brand";
-export function Brand({ compact = false }: { compact?: boolean }) {
+import { brandIdentity } from "./brandIdentity";
+export function Brand({
+  compact = false,
+  showName = false,
+}: {
+  compact?: boolean;
+  showName?: boolean;
+}) {
+  const { showLogo, showText, logoAlt } = brandIdentity(brand, showName);
   return (
     <span className={"brand-identity " + (compact ? "compact" : "")}>
-      {brand.logoUrl ? (
-        <img className="brand-logo" src={brand.logoUrl} alt={brand.name} />
-      ) : (
+      {showLogo && brand.logoUrl && (
+        <img className="brand-logo" src={brand.logoUrl} alt={logoAlt} />
+      )}
+      {showText && (
         <span className="wordmark">
           {brand.wordmarkAccent &&
           brand.name.startsWith(brand.wordmarkAccent) ? (
@@ -17,7 +26,9 @@ export function Brand({ compact = false }: { compact?: boolean }) {
           )}
         </span>
       )}
-      {!compact && <small>{brand.appLabel}</small>}
+      {!compact && brand.appLabel !== brand.name && (
+        <small>{brand.appLabel}</small>
+      )}
     </span>
   );
 }

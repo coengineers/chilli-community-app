@@ -1,9 +1,9 @@
 import { it, expect } from "vitest";
 import { parseConfiguration } from "../../packages/config/src";
 const base = {
-  SUPABASE_URL: "http://127.0.0.1:21921",
+  SUPABASE_URL: "http://127.0.0.1:58321",
   SUPABASE_PUBLISHABLE_KEY: "REPLACE_WITH_TEST_FIXTURE",
-  APP_ORIGIN: "http://127.0.0.1:21925",
+  APP_ORIGIN: "http://127.0.0.1:4310",
   APP_ENV: "local",
 };
 it("accepts a complete local configuration and strips undeclared bindings", () => {

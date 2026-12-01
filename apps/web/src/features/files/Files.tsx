@@ -1,3 +1,4 @@
+import { brand } from "../../brand";
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
@@ -92,8 +93,8 @@ export function Files() {
   }
   return (
     <>
-      <PageHeading eyebrow="MY FILES" title="Keep useful things close.">
-        A private place for the documents and images you want to keep.
+      <PageHeading eyebrow={brand.filesEyebrow} title={brand.filesHeading}>
+        {brand.filesDescription}
       </PageHeading>
       <section className="panel files-panel">
         <div className="files-toolbar">
@@ -137,7 +138,7 @@ export function Files() {
             <span className="empty-icon">
               <Folder size={36} />
             </span>
-            <h3>A little space for what matters.</h3>
+            <h3>{brand.filesEmptyHeading}</h3>
             <p>
               Add your first document or image.
               <br />

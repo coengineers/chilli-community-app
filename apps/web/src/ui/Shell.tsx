@@ -1,3 +1,4 @@
+import { captureMode } from "../lib/capture";
 import { useState, useEffect, useContext, useRef } from "react";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import {
@@ -21,10 +22,8 @@ import { Brand } from "./Brand";
 import { brand } from "../brand";
 import { RoughIcon } from "./RoughIcon";
 const nav = [
-  { to: "/", text: "Overview", icon: Home },
-  { to: "/files", text: "My files", icon: Folder },
-  { to: "/account", text: "My account", icon: UserRound },
-  { to: "/guide", text: "Getting started", icon: CircleHelp },
+  { to: "/", text: brand.navHome, icon: Home },
+  { to: "/account", text: brand.navAccount, icon: UserRound },
 ] as const;
 function Navigation() {
   return (
@@ -84,7 +83,7 @@ export function Shell() {
       <dialog
         id="mobile-navigation"
         ref={mobileDialog}
-        aria-label="Workspace navigation"
+        aria-label="Main navigation"
         className="mobile-navigation"
         onCancel={() => setMobileOpen(false)}
         onKeyDown={(event) => {
@@ -115,28 +114,14 @@ export function Shell() {
         </div>
         <Navigation />
       </dialog>
-      <aside aria-label="Workspace" className="sidebar">
+      <aside aria-label="Chilli Community" className="sidebar">
         <Link to="/" className="brand">
           <Brand />
         </Link>
-        <div className="workspace-label">YOUR WORKSPACE</div>
         <Navigation />
         <div className="sidebar-bottom">
-          <div className="foundation-note">
-            <span className="tiny-icon">
-              <Sparkles size={18} />
-            </span>
-            <strong>Small start. Your direction.</strong>
-            <p>The essentials are here. Build the rest around your business.</p>
-            <Link to="/guide">
-              Explore your starting point <ArrowRight size={15} />
-            </Link>
-          </div>
           <div className="sidebar-footer">
-            <span>
-              {brand.footer}
-              <small>Base app · v0.1</small>
-            </span>
+            <span>{brand.footer}</span>
           </div>
         </div>
       </aside>
@@ -152,14 +137,14 @@ export function Shell() {
             >
               <Menu size={20} />
             </button>
-            <span>Your workspace</span>
+            <span>{brand.topBarLabel}</span>
             <ChevronRight size={14} />
             <strong>
               {nav.find((n) => n.to === pathname)?.text ?? "Page"}
             </strong>
           </div>
           <div className="topbar-actions">
-            {config.local && (
+            {config.local && !captureMode && (
               <span className="preview-badge">
                 <span />
                 Local preview
@@ -175,7 +160,7 @@ export function Shell() {
           {signoutError && <Notice error>{signoutError}</Notice>}
         </main>
         <footer className="main-footer">
-          <span>Your starting point. Made to become your own.</span>
+          <span>{brand.mainFooter}</span>
           <button
             className="text-button"
             onClick={() =>

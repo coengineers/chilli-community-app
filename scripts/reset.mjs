@@ -6,7 +6,7 @@ if (!process.argv.includes("--confirm-local-reset"))
   );
 if (
   !readFileSync("supabase/config.toml", "utf8").includes(
-    'project_id = "chilli-app"',
+    'project_id = "chilli-course-g01"',
   )
 )
   throw Error("Unexpected project.");

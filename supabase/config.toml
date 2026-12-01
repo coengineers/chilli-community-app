@@ -1,4 +1,4 @@
-project_id = "chilli-app"
+project_id = "chilli-course-g01"
 [api]
 enabled = true
 port = 21921

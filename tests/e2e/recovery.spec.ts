@@ -45,7 +45,7 @@ test("new learner creates an account and recovers it through local email", async
     await expect
       .poll(async () => {
         const response = await request.get(
-          "http://127.0.0.1:21923/api/v1/messages",
+          "http://127.0.0.1:58324/api/v1/messages",
         );
         const data = z
           .object({
@@ -65,7 +65,7 @@ test("new learner creates an account and recovers it through local email", async
       })
       .toBe(true);
     const mailResponse = await request.get(
-      "http://127.0.0.1:21923/api/v1/message/" + mailId,
+      "http://127.0.0.1:58324/api/v1/message/" + mailId,
     );
     const mail = z
       .object({ HTML: z.string() })
@@ -74,7 +74,7 @@ test("new learner creates an account and recovers it through local email", async
       "&amp;",
       "&",
     );
-    if (!link || !link.startsWith("http://127.0.0.1:21921/auth/v1/verify"))
+    if (!link || !link.startsWith("http://127.0.0.1:58321/auth/v1/verify"))
       throw Error("Expected local recovery link.");
     await page.goto(link);
     await expect(

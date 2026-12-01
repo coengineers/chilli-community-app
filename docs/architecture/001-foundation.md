@@ -4,11 +4,11 @@ Decision date: 20 September 2026. Implementation in progress; deployment and hum
 
 ## Contract
 
-Every learner gets an independent private repository. This base supplies sign-in, session restoration, profile settings, private files, accessible navigation, health checks, typed boundaries and verification. It contains no customers, sales, recipes, membership, payments or invented business evidence. Chilli Community starts from exactly the same base and adds its reviewed product requirements during Ship.
+Every learner gets an independent private repository. This base supplies sign-in, session restoration, profile settings, private files, accessible navigation, health checks, typed boundaries and verification. It contains no customers, sales, recipes, membership, payments or invented business evidence. Each business adds its reviewed product requirements during Ship.
 
 ## Evidence reviewed
 
-The live W00 CRM task 7818b155-e588-4fac-abe4-ea4b4187af61, session RULINGS.md, PRD.md v1.1, course-structure.json and W00 proposal agree on scope. The existing Ship scaffold uses React, Hono, tRPC, Zod and Postgres but has a Node host and delivery-item schema; its health router has no actor context. It is not an adequate unchanged baseline. The LMS uses its own identity and database: this application must not share its credentials or require LMS availability. LMS integration is a course handoff, not a runtime dependency.
+The base app supplies shared account and file behaviour without any business-specific data. Each learner keeps an independent private copy with separate provider accounts and credentials. Course content and the coding workspace are separate from the running app. Neither must be available for members to use the app.
 
 ## Options
 
@@ -21,9 +21,9 @@ The live W00 CRM task 7818b155-e588-4fac-abe4-ea4b4187af61, session RULINGS.md, 
 
 Use React/Vite, TanStack Router/Query, Hono, tRPC, Zod, Supabase Auth/Postgres/Storage and Drizzle schema/migrations. The Worker serves static assets and API on one origin in the reference deployment. These remain separate source tiers, and may be deployed separately later. One origin removes unnecessary CORS configuration for beginners. Database access uses the actor's JWT through the Data API: no service-role key in the application runtime.
 
-Product modules have domain, application, infrastructure and transport layers. Domain knows only its own rules; application owns ports; infrastructure implements them; transport validates and maps. The composition root wires them. The browser imports shared contracts, not server implementations, except an erased tRPC router type. Automated dependency checks will enforce this.
+Product modules have domain, application, infrastructure and transport layers. Domain knows only its own rules; application owns ports; infrastructure implements them; transport validates and maps. The composition root wires them. The browser imports shared contracts, not server implementations, except an erased tRPC router type. Automated dependency checks enforce this, with negative-control tests for forbidden imports. TypeScript is pinned to 5.9.3 because this checker uses its compiler API; the initially attempted 7.0.2 package did not provide the required API. A compiler upgrade must preserve or deliberately replace this enforcement, not silently bypass it.
 
-Local development uses genuine local Supabase, including email capture for recovery, rather than fake browser-only authentication. Hosted reference authentication uses GitHub OAuth so no purchased email domain is needed. Email/password is a local learning convenience; hosted email requires separately configured production SMTP. A local-only synthetic account is explicitly labelled.
+Local development uses genuine local Supabase, including email capture for recovery, rather than fake browser-only authentication. The app offers email/password creation, sign-in and recovery in both local and hosted presentation; members do not need GitHub accounts. Hosted email needs verified confirmation/redirect settings and suitable production SMTP. Local email capture does not prove real delivery. GitHub access for the founder’s coding workspace is a separate requirement. A local-only synthetic account is explicitly labelled.
 
 ## Quality attributes and operational limits
 
@@ -35,6 +35,6 @@ First bottlenecks are database/egress quotas, auth round trips and Worker CPU. I
 
 ## Review gates
 
-Local approval precedes any push or cloud deployment, as the founder explicitly requested. Planned GitHub destination: coengineers/coengineers-learner-base, private, to be verified before creation. Local-only progress cannot establish the required free hosted receipt. Provider-plan, quota/pause, hosted OAuth, backup restore and CI evidence remain mandatory before W00 enters Review.
+Both GitHub checks must pass on the reviewed change before it is approved. The canonical template is coengineers/coengineers-learner-base; learners take private copies by its README. Each copy needs its own provider setup and a free hosted test. Local checks cannot prove hosted sign-up, email delivery, recovery or member access. The owner must complete those checks before inviting members, including provider plans, quotas and a tested backup.
 
 References: https://developers.cloudflare.com/workers/best-practices/workers-best-practices/ ; https://developers.cloudflare.com/workers/platform/pricing/ ; https://supabase.com/docs/guides/local-development/cli/getting-started . Consulted 20 September 2026.

@@ -4,6 +4,11 @@ export default defineConfig({
   globalSetup: "./tests/e2e/setup.ts",
   fullyParallel: false,
   workers: 1,
+  // GitHub's machines are slower than a laptop: a local email or a first page load can take
+  // longer than the five second default, which failed checks on changes that touched neither.
+  // One retry there as well; a test that needed it is listed as "flaky" in the check's output.
+  expect: { timeout: process.env.CI ? 15000 : 5000 },
+  retries: process.env.CI ? 1 : 0,
   use: { baseURL: "http://127.0.0.1:21925", trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

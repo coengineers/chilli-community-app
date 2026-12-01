@@ -44,6 +44,10 @@ test("learner signs in, changes their name, keeps a private file and signs out",
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.goto("/");
   }
+  // Scan once Home has rendered: after the reload the opening message has no heading yet.
+  await expect(
+    page.getByRole("heading", { name: "A strong foundation.", exact: false }),
+  ).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole("link", { name: "Set up your account" }).click();
   await page.getByLabel("Your name").fill("Alex Example");
@@ -122,9 +126,19 @@ test("invalid login stays private and keyboard focus is visible", async ({
   await expect(page.getByRole("alert")).toContainText(
     "We could not sign you in",
   );
+  // Start from a known field. Which element holds focus after a mouse click differs by browser
+  // (WebKit does not focus a clicked button), so pressing Tab straight after the click landed on
+  // different things and this check failed now and then on changes that never touched it.
+  await page.getByLabel("Email address").focus();
   await page.keyboard.press("Tab");
-  const outline = await page.evaluate(
-    () => getComputedStyle(document.activeElement!).outlineStyle,
-  );
-  expect(outline).not.toBe("none");
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const focused = document.activeElement;
+        return !focused || focused === document.body
+          ? "nothing focused"
+          : getComputedStyle(focused).outlineStyle;
+      }),
+    )
+    .toBe("solid");
 });

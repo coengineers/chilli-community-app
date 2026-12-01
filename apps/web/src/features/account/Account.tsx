@@ -1,9 +1,10 @@
+import { captureMode } from "../../lib/capture";
 import { useState, useContext, type FormEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { UserRound, Check, ShieldCheck } from "lucide-react";
-import { auth, api, config } from "../../lib/client";
+import { Check } from "lucide-react";
+import { auth, api } from "../../lib/client";
 import { SessionContext } from "../../lib/session";
-import { Notice, PageHeading } from "../../ui/primitives";
+import { Notice } from "../../ui/primitives";
 export function Account() {
   const session = useContext(SessionContext)!;
   const qc = useQueryClient();
@@ -40,15 +41,11 @@ export function Account() {
   }
   return (
     <>
-      <PageHeading eyebrow="MY ACCOUNT" title="A space that feels like you.">
-        A few essentials to help you feel at home.
-      </PageHeading>
+      <header className="page-heading">
+        <h1>My account</h1>
+      </header>
       <div className="settings-layout">
         <section className="panel">
-          <div className="panel-heading">
-            <UserRound size={21} />
-            <h2>Your details</h2>
-          </div>
           {profile.isError ? (
             <Notice error>
               We could not load your details.{" "}
@@ -80,16 +77,12 @@ export function Account() {
                 autoComplete="name"
                 disabled={profile.isPending}
               />
-              <p className="field-hint">
-                This is how we’ll greet you in your workspace.
-              </p>
               <label htmlFor="account-email">Email address</label>
               <input
                 id="account-email"
-                value={session.user.email ?? ""}
+                value={captureMode ? "" : (session.user.email ?? "")}
                 readOnly
               />
-              <p className="field-hint">Your sign-in address.</p>
               <div className="form-footer">
                 <button
                   className="primary"
@@ -111,17 +104,8 @@ export function Account() {
             </form>
           )}
         </section>
-        <aside aria-label="Account guidance" className="help-panel">
-          <ShieldCheck size={27} />
-          <h3>Only the essentials.</h3>
-          <p>
-            You don’t need a finished business plan to begin. A name is enough
-            for now.
-          </p>
-          <p>Your account details are private to you.</p>
-        </aside>
       </div>
-      {config.local && (
+      {!captureMode && (
         <section className="panel password-panel">
           <h2>Change your password</h2>
           <p>After following a recovery link, set your new password here.</p>

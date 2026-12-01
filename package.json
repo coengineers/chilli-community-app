@@ -20,7 +20,9 @@
     "setup": "node scripts/local-setup.mjs",
     "db:reset": "node scripts/reset.mjs",
     "verify:source": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && node scripts/secret-scan.mjs && pnpm audit --audit-level moderate",
-    "verify": "pnpm verify:source && supabase db lint --local --schema public --fail-on warning && pnpm test:e2e",
+    "verify:browsers": "supabase db lint --local --schema public --fail-on warning && pnpm test:e2e",
+    "verify": "pnpm verify:source && pnpm verify:browsers",
+    "online": "pnpm build && wrangler deploy --env online --keep-vars",
     "provision": "node scripts/provision.mjs"
   },
   "dependencies": {
@@ -29,9 +31,9 @@
     "@tanstack/react-router": "1.170.38",
     "@trpc/client": "11.19.0",
     "@trpc/server": "11.19.0",
-    "@modelcontextprotocol/sdk": "1.30.0",
+    "@modelcontextprotocol/sdk": "1.31.0",
     "drizzle-orm": "0.45.2",
-    "hono": "4.13.8",
+    "hono": "4.13.11",
     "lucide-react": "1.47.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",

@@ -1,6 +1,6 @@
 # Cost model: a bounded £0 pilot
 
-Status: provider documentation checked 20 September 2026; **hosted deployment not yet performed or proven**. the founder must approve the local app before any push/deployment. This document is not a zero-cost deployment receipt.
+Provider documentation checked 20 September 2026. This page is a plan for staying inside the free plans, not a receipt.
 
 | Service                          | Free allowance                                                                                                       | Ownership and stop condition                                                                           |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |

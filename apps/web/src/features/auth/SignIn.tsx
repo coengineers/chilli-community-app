@@ -1,5 +1,6 @@
+import { captureMode } from "../../lib/capture";
 import { useState, type FormEvent } from "react";
-import { Layers, ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { auth, config } from "../../lib/client";
 import { Notice } from "../../ui/primitives";
 import { Brand } from "../../ui/Brand";
@@ -24,7 +25,11 @@ export function SignIn() {
               redirectTo: location.origin + "/account",
             })
           : mode === "signup"
-            ? await auth.auth.signUp({ email, password })
+            ? await auth.auth.signUp({
+                email,
+                password,
+                options: { emailRedirectTo: location.origin },
+              })
             : await auth.auth.signInWithPassword({ email, password });
       if (result.error)
         setError(
@@ -55,115 +60,97 @@ export function SignIn() {
         <a className="brand" href="/">
           <Brand />
         </a>
+
         <div className="auth-story-content">
-          <span className="eyebrow">EVERY BUSINESS STARTS SOMEWHERE</span>
-          <h2>{brand.signInHeading}</h2>
-          <p>{brand.signInDescription}</p>
-          {brand.illustrationUrl && (
-            <div className="auth-art">
-              <img src={brand.illustrationUrl} alt="" />
-            </div>
-          )}
+          <h2>Windowsill to Plate</h2>
+          <p>One clear thing to do this week.</p>
         </div>
         <span className="auth-credit">{brand.footer}</span>
       </section>
       <section className="auth-form-side">
         <div className="auth-card">
-          {config.local && (
+          <a className="brand auth-brand" href="/">
+            <Brand showName />
+          </a>
+          {config.local && !captureMode && (
             <span className="preview-badge">
               <span />
               Local preview · practice accounts only
             </span>
           )}
-          <p className="eyebrow">YOUR WORKSPACE</p>
           <h1>
             {mode === "signup"
-              ? "A fresh start."
+              ? brand.signUpHeading
               : mode === "recover"
                 ? "Let’s get you back in."
-                : "Welcome back."}
+                : brand.signInFormHeading}
           </h1>
           <p>
             {mode === "signup"
-              ? "Create an account to try your new starting point."
+              ? brand.signUpDescription
               : mode === "recover"
                 ? "We’ll send you a link to reset your password."
-                : "Sign in and pick up where you left off."}
+                : brand.signInFormDescription}
           </p>
-          {!config.local && (
-            <button
-              className="primary full"
-              onClick={() =>
-                void auth.auth
-                  .signInWithOAuth({
-                    provider: "github",
-                    options: { redirectTo: location.origin },
-                  })
-                  .then(({ error }) => {
-                    if (error) setError("Sign-in could not start. Try again.");
-                  })
-              }
-            >
-              Continue with GitHub <ArrowRight size={17} />
-            </button>
-          )}
-          {config.local && (
-            <form onSubmit={(event) => void submit(event)}>
-              <label htmlFor="email">Email address</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.test"
-                required
-              />
-              {mode !== "recover" && (
-                <>
-                  <div className="label-row">
-                    <label htmlFor="password">Password</label>
-                    {mode === "signin" && (
-                      <button
-                        type="button"
-                        className="text-button"
-                        onClick={() => {
-                          setMode("recover");
-                          setError("");
-                        }}
-                      >
-                        Forgot password?
-                      </button>
-                    )}
-                  </div>
-                  <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    autoComplete={
-                      mode === "signup" ? "new-password" : "current-password"
-                    }
-                    minLength={mode === "signup" ? 12 : undefined}
-                    required
-                  />
-                  {mode === "signup" && (
-                    <small className="field-hint">
-                      Use at least 12 characters. Use a practice password here.
-                    </small>
+          <form onSubmit={(event) => void submit(event)}>
+            <label htmlFor="email">Email address</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+
+              required
+            />
+            {mode !== "recover" && (
+              <>
+                <div className="label-row">
+                  <label htmlFor="password">Password</label>
+                  {mode === "signin" && (
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => {
+                        setMode("recover");
+                        setError("");
+                      }}
+                    >
+                      Forgot password?
+                    </button>
                   )}
-                </>
-              )}
-              <button className="primary full" disabled={pending}>
-                {pending
-                  ? "One moment…"
-                  : mode === "signup"
-                    ? "Create practice account"
-                    : mode === "recover"
-                      ? "Send recovery link"
-                      : "Sign in"}
-                <ArrowRight size={17} />
-              </button>
-            </form>
-          )}
+                </div>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete={
+                    mode === "signup" ? "new-password" : "current-password"
+                  }
+                  minLength={mode === "signup" ? 12 : undefined}
+                  required
+                />
+                {mode === "signup" && (
+                  <small className="field-hint">
+                    {config.local
+                      ? "Use at least 12 characters."
+                      : "Use at least 12 characters and a password unique to this app."}
+                  </small>
+                )}
+              </>
+            )}
+            <button className="primary full" disabled={pending}>
+              {pending
+                ? "One moment…"
+                : mode === "signup"
+                  ? config.local
+                    ? "Create account"
+                    : "Create account"
+                  : mode === "recover"
+                    ? "Send recovery link"
+                    : "Sign in"}
+              <ArrowRight size={17} />
+            </button>
+          </form>
           {error && <Notice error>{error}</Notice>}
           {message && (
             <Notice>
@@ -172,7 +159,7 @@ export function SignIn() {
                 <>
                   {" "}
                   <a
-                    href="http://127.0.0.1:21923"
+                    href="http://127.0.0.1:58324"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -182,31 +169,25 @@ export function SignIn() {
               )}
             </Notice>
           )}
-          {config.local && (
-            <p className="auth-switch">
+          <p className="auth-switch">
+            {mode === "signin"
+              ? "First time here? "
+              : "Already have an account? "}
+            <button
+              className="text-button"
+              onClick={() => {
+                setMode(mode === "signin" ? "signup" : "signin");
+                setError("");
+                setMessage("");
+              }}
+            >
               {mode === "signin"
-                ? "First time here? "
-                : "Already have an account? "}
-              <button
-                className="text-button"
-                onClick={() => {
-                  setMode(mode === "signin" ? "signup" : "signin");
-                  setError("");
-                  setMessage("");
-                }}
-              >
-                {mode === "signin" ? "Create a practice account" : "Sign in"}
-              </button>
-            </p>
-          )}
-          <div className="privacy-note">
-            <ShieldCheck size={19} />
-            <span>
-              {config.local
-                ? "This preview runs on your computer. Use made-up details while you explore."
-                : "Your account and files are private to you."}
-            </span>
-          </div>
+                ? config.local
+                  ? "Create an account"
+                  : "Create an account"
+                : "Sign in"}
+            </button>
+          </p>
         </div>
       </section>
     </div>

@@ -11,6 +11,10 @@ const patterns = [
   /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
   /(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})/,
   /sb_secret_[A-Za-z0-9_-]{20,}/,
+  // Payment keys: secret and restricted keys (test or live), live publishable keys, signing secrets.
+  /(?:sk|rk)_(?:test|live)_[A-Za-z0-9]{10,}/,
+  /pk_live_[A-Za-z0-9]{10,}/,
+  /whsec_[A-Za-z0-9]{10,}/,
   /eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}/,
 ];
 let failures = 0;

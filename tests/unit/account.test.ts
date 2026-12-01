@@ -37,7 +37,7 @@ it("refuses local mode pointing to production and insecure hosted configuration"
     parseConfiguration({
       SUPABASE_URL: "https://project.example.test",
       SUPABASE_PUBLISHABLE_KEY: "x".repeat(30),
-      APP_ORIGIN: "http://localhost:21925",
+      APP_ORIGIN: "http://localhost:4310",
       APP_ENV: "local",
     }),
   ).toThrow();

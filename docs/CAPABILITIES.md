@@ -11,8 +11,8 @@
 | Authenticated system MCP           | Establishes a safe Claude integration seam                             | MCP transport; no product tools                |
 | Migrations, tests and provisioning | Makes a change repeatable and reviewable                               | Versioned source and local/CI commands         |
 
-No Chilli Community pages, recipes, videos, payments, teams, fabricated contacts or learner-specific schema. Course content stays in the LMS/vault. This application has no runtime dependency on either.
+No business-specific pages, recipes, videos, payments, teams, fabricated contacts or learner-specific schema. Course content stays in the course platform. This application has no runtime dependency on it.
 
 Files are private, restricted to approved formats, limited to 2 MB and downloaded as attachments. The current list shows up to 100 files. The browser never submits an owner ID for profile or file operations.
 
-Pending hardening before release: durable quota enforcement/alerts, audit-event adapter, deployment environments and backup/recovery tooling. See REVIEW.md rather than interpreting the planned architecture as completed behaviour.
+Pending hardening before release: durable quota enforcement/alerts, audit-event adapter, deployment environments and backup/recovery tooling.

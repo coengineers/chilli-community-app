@@ -531,9 +531,9 @@
       "type": "arrow",
       "id": "arrow-infra-application",
       "x": 535,
-      "y": 470,
+      "y": 360,
       "width": 0,
-      "height": 340,
+      "height": 120,
       "angle": 0,
       "strokeColor": "#303749",
       "backgroundColor": "transparent",
@@ -560,7 +560,7 @@
         ],
         [
           0,
-          -340
+          -120
         ]
       ],
       "startBinding": null,

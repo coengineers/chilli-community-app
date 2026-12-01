@@ -38,6 +38,9 @@ app.use("/api/*", async (c, next) => {
     }),
   );
 });
+// Liveness: answers even before the app has its database and settings, so a new copy
+// can be seen to be online. It reveals nothing else.
+app.get("/api/health", (c) => c.json({ status: "ok", version: "0.1.0" }));
 app.use(
   "/api/*",
   bodyLimit({
@@ -62,7 +65,6 @@ app.use("/api/*", async (c, next) => {
     return c.json({ error: "Origin not allowed." }, 403);
   await next();
 });
-app.get("/api/health", (c) => c.json({ status: "ok", version: "0.1.0" }));
 app.get("/api/config", (c) => {
   const config = parseConfiguration(c.env);
   return c.json({

@@ -1,3 +1,4 @@
+import { brand } from "./brand";
 import { useState, useEffect } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -21,10 +22,10 @@ const rootRoute = createRootRoute({
   notFoundComponent: () => (
     <>
       <PageHeading
-        eyebrow="PAGE NOT FOUND"
-        title="Let’s get you back on track."
+        eyebrow={brand.notFoundEyebrow}
+        title={brand.notFoundHeading}
       >
-        That page isn’t part of your workspace.
+        {brand.notFoundDescription}
       </PageHeading>
       <Link className="primary" to="/">
         Back to overview

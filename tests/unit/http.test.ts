@@ -2,8 +2,8 @@ import { it, expect, vi, afterEach } from "vitest";
 import app from "../../apps/api/src/index";
 const env = {
   APP_ENV: "local",
-  APP_ORIGIN: "http://127.0.0.1:21925",
-  SUPABASE_URL: "http://127.0.0.1:21921",
+  APP_ORIGIN: "http://127.0.0.1:4310",
+  SUPABASE_URL: "http://127.0.0.1:58321",
   SUPABASE_PUBLISHABLE_KEY: "REPLACE_WITH_TEST_FIXTURE",
 };
 afterEach(() => vi.unstubAllGlobals());
@@ -15,6 +15,14 @@ it("returns liveness without contacting a provider, with no-store and request ID
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(response.headers.get("x-request-id")).toMatch(/^[\da-f-]{36}$/);
   expect(fetch).not.toHaveBeenCalled();
+});
+it("answers liveness before the app has its database and settings", async () => {
+  const response = await app.request("http://127.0.0.1/api/health", {}, {});
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ status: "ok", version: "0.1.0" });
+  const config = await app.request("http://127.0.0.1/api/config", {}, {});
+  expect(config.status).toBe(503);
+  expect(await config.text()).not.toContain("SUPABASE");
 });
 it("readiness fails safely when the dependency is unavailable", async () => {
   vi.stubGlobal(

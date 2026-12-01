@@ -22,13 +22,13 @@ export function PageHeading({
 }: {
   eyebrow: string;
   title: string;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <header className="page-heading">
       <p className="eyebrow">{eyebrow}</p>
       <h1>{title}</h1>
-      <p>{children}</p>
+      {children && <p>{children}</p>}
     </header>
   );
 }

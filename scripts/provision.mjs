@@ -8,18 +8,38 @@ import {
 } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
+// A second working copy on this computer, for a developer. Founders take their copy on GitHub
+// with "Use this template" (see README.md) and never run this.
 const destination = process.argv[2];
-const version = process.argv[3] ?? "v0.1.0";
-if (!destination || !/^v\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(version))
-  throw Error("Usage: pnpm provision /absolute/new-folder v0.1.0");
+const version = process.argv[3];
+if (!destination || (version && !/^v\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(version)))
+  throw Error(
+    "Usage: pnpm provision /absolute/new-folder [version-tag]. " +
+      "With no tag it copies the commit you have checked out.",
+  );
 const target = path.resolve(destination);
 if (existsSync(target))
   throw Error("Destination already exists. Nothing was changed.");
-const commit = execFileSync(
-  "git",
-  ["rev-parse", "--verify", version + "^{commit}"],
-  { encoding: "utf8" },
-).trim();
+let commit;
+try {
+  commit = execFileSync(
+    "git",
+    [
+      "rev-parse",
+      "--verify",
+      version ? "refs/tags/" + version + "^{commit}" : "HEAD^{commit}",
+    ],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+  ).trim();
+} catch {
+  throw Error(
+    version
+      ? "Version tag " +
+          version +
+          " is unavailable in this checkout. No destination was created."
+      : "This folder has no commit to copy. No destination was created.",
+  );
+}
 const archive = execFileSync("git", ["archive", "--format=tar", commit], {
   maxBuffer: 20 * 1024 * 1024,
 });
@@ -29,12 +49,12 @@ execFileSync("tar", ["-xf", "-", "-C", target], { input: archive });
 const digest = createHash("sha256").update(target).digest("hex");
 const firstPort = 20000 + (parseInt(digest.slice(0, 4), 16) % 3000) * 10;
 const replacements = new Map([
-  ["21920", String(firstPort)],
-  ["21921", String(firstPort + 1)],
-  ["21922", String(firstPort + 2)],
-  ["21923", String(firstPort + 3)],
-  ["21924", String(firstPort + 4)],
-  ["21925", String(firstPort + 5)],
+  ["58320", String(firstPort)],
+  ["58321", String(firstPort + 1)],
+  ["58322", String(firstPort + 2)],
+  ["58324", String(firstPort + 3)],
+  ["8787", String(firstPort + 4)],
+  ["4310", String(firstPort + 5)],
 ]);
 function configure(folder) {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
@@ -64,7 +84,7 @@ const manifest = JSON.parse(
 writeFileSync(
   path.join(target, "base-version.json"),
   JSON.stringify(
-    { ...manifest, sourceCommit: commit, sourceTag: version },
+    { ...manifest, sourceCommit: commit, sourceTag: version ?? null },
     null,
     2,
   ) + "\n",
