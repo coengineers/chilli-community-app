@@ -51,6 +51,12 @@ CoEngineers made these practice assets for Chilli. The MP4 and WebM files are tw
 - [practice-video.vtt](../apps/web/public/weeks/practice-video.vtt)
 - [practice-video.webm](../apps/web/public/weeks/practice-video.webm)
 
+### App photos
+
+These photos come from the CoEngineers collection for Chilli.
+
+- [tom-windowsill.jpg](../apps/web/public/photos/tom-windowsill.jpg)
+
 ## Dependencies
 
 Lucide and other libraries are listed in the [lockfile](../pnpm-lock.yaml). Their own licence terms apply.

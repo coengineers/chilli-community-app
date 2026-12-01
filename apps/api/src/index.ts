@@ -6,6 +6,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { parseConfiguration } from "../../../packages/config/src";
 import {
+  challengeMessages,
+  challengePostId,
+  challengePostInput,
   fileName,
   maxFileBytes,
   mimeTypes,
@@ -145,6 +148,61 @@ app.get("/api/files/:name", async (c) => {
 app.delete("/api/files/:name", async (c) => {
   await c.get("services").files.remove(fileName.parse(c.req.param("name")));
   return c.json({ removed: true });
+});
+// The challenge (Epic 2): a member's photo post, and a post's photo for members only.
+function challengeProblem(error: unknown) {
+  const message = error instanceof Error ? error.message : "";
+  const known: Record<string, [string, 400 | 403 | 404 | 413 | 415]> = {
+    NOT_A_MEMBER: [challengeMessages.notMember, 403],
+    NOT_A_PHOTO: [challengeMessages.notPhoto, 415],
+    TOO_BIG: [challengeMessages.tooBig, 413],
+    REFUSED: [challengeMessages.refused, 400],
+    NOT_FOUND: [challengeMessages.notFound, 404],
+  };
+  if (!known[message]) throw error;
+  return known[message];
+}
+app.post("/api/challenge/posts", async (c) => {
+  const form = await c.req.formData().catch(() => null);
+  const photo = form?.get("photo");
+  const fields = challengePostInput.parse({
+    id: form?.get("id"),
+    weekId: form?.get("weekId"),
+    caption: form?.get("caption") ?? "",
+  });
+  if (!(photo instanceof File))
+    return c.json({ error: challengeMessages.notPhoto }, 415);
+  try {
+    const posted = await c.get("services").challenge.post({
+      ...fields,
+      photo: {
+        bytes: new Uint8Array(await photo.arrayBuffer()),
+        type: photo.type,
+      },
+    });
+    return c.json({ posted: true, id: posted.id }, 201);
+  } catch (error) {
+    const [message, status] = challengeProblem(error);
+    return c.json({ error: message }, status);
+  }
+});
+app.get("/api/challenge/photos/:postId", async (c) => {
+  const postId = challengePostId.parse(c.req.param("postId"));
+  try {
+    const { blob, type } = await c.get("services").challenge.photo(postId);
+    return new Response(blob, {
+      headers: {
+        "Content-Type": type,
+        "Content-Disposition": 'attachment; filename="challenge-photo"',
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Request-Id": c.get("requestId"),
+      },
+    });
+  } catch (error) {
+    const [message, status] = challengeProblem(error);
+    return c.json({ error: message }, status);
+  }
 });
 app.post("/api/mcp", async (c) => {
   const server = new McpServer({ name: "learner-base", version: "0.1.0" });

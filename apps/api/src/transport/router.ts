@@ -10,6 +10,12 @@ import {
   weekNumberInput,
   tickInput,
   tickOutput,
+  weekPostsInput,
+  chilliInput,
+  removePostInput,
+  removePostOutput,
+  chilliOutput,
+  weekPostsOutput,
 } from "../../../../packages/contracts/src";
 import type { Services } from "../composition";
 const t = initTRPC.context<{ services: Services }>().create({
@@ -62,5 +68,39 @@ export const appRouter = t.router({
     .mutation(({ ctx, input }) =>
       ctx.services.weeks.tick(input.weekId, input.thing, input.done),
     ),
+  weekPosts: protectedProcedure
+    .input(weekPostsInput)
+    .output(weekPostsOutput)
+    .query(({ ctx, input }) => ctx.services.challenge.weekPosts(input.weekId)),
+  chilli: protectedProcedure
+    .input(chilliInput)
+    .output(chilliOutput)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await ctx.services.challenge.chilli(input.postId, input.give);
+      } catch (error) {
+        throw challengeError(error);
+      }
+    }),
+  removePost: protectedProcedure
+    .input(removePostInput)
+    .output(removePostOutput)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return (await ctx.services.challenge.remove(input.postId)) as {
+          removed: true;
+        };
+      } catch (error) {
+        throw challengeError(error);
+      }
+    }),
 });
+/** Known refusals from the challenge keep their meaning; anything else is a plain failure. */
+function challengeError(error: unknown) {
+  const message = error instanceof Error ? error.message : "";
+  if (message === "NOT_A_MEMBER") return new TRPCError({ code: "FORBIDDEN" });
+  if (message === "NOT_FOUND") return new TRPCError({ code: "NOT_FOUND" });
+  if (message === "REFUSED") return new TRPCError({ code: "BAD_REQUEST" });
+  return error;
+}
 export type AppRouter = typeof appRouter;

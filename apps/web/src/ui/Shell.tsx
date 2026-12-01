@@ -26,6 +26,7 @@ const nav = [
   { to: "/this-week", text: "This week", icon: Home },
   { to: "/recipes", text: "Recipes", icon: Home },
   { to: "/videos", text: "Videos", icon: Home },
+  { to: "/community", text: "Community", icon: Home },
   { to: "/account", text: "My account", icon: UserRound },
 ] as const;
 function Navigation() {

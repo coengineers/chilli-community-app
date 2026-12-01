@@ -1673,6 +1673,260 @@ main {
   font-size: 14px;
   font-weight: 600;
 }
+/* The challenge (Epic 2): the week's posts under the challenge post. */
+.week-posts {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.week-posts h3 {
+  font-size: 23px;
+  margin-bottom: 6px;
+}
+.posts-intro,
+.posts-members-only,
+.posts-empty {
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+.posts-empty {
+  padding: 20px;
+  border-radius: var(--control-radius);
+  background: var(--chrome);
+  color: var(--text);
+}
+.post-list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+  max-width: 560px;
+}
+.post-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  min-width: 0;
+}
+.post-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  flex-wrap: wrap;
+}
+.post-head strong {
+  font-size: 16px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.post-head span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.post-caption {
+  padding: 14px 18px 0;
+  margin: 0;
+  font-size: 16px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.post-foot {
+  padding: 12px 18px 16px;
+}
+.post-foot .notice {
+  margin-top: 12px;
+}
+.post-chillies {
+  margin: 0;
+  font-size: 15px;
+}
+.chilli-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.chilli-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 18px 8px 14px;
+  border: 1px solid var(--input-border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+.chilli-button.given {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+.chilli-icon {
+  width: 22px;
+  height: 22px;
+}
+.chilli-icon .chilli-stalk {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.chilli-icon .chilli-pod {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.chilli-button.given .chilli-pod {
+  fill: var(--accent);
+}
+.post-open {
+  margin-bottom: 8px;
+}
+.post-form {
+  max-width: 560px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--canvas);
+  margin-bottom: 8px;
+}
+.post-form h4 {
+  font-family: var(--display-font);
+  font-size: 21px;
+  font-weight: 550;
+  letter-spacing: -0.03em;
+  margin: 0 0 6px;
+}
+.post-form h4:focus {
+  outline: none;
+}
+.post-form > p {
+  font-size: 16px;
+}
+.photo-pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 180px;
+  padding: 20px;
+  border: 1.5px dashed var(--input-border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: center;
+}
+.photo-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.photo-pick img {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+.photo-pick-empty {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--chrome);
+  color: var(--text);
+}
+.photo-pick-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.post-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--input-border);
+  background: var(--surface);
+  padding: 13px 14px;
+  border-radius: var(--control-radius);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.post-form textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.post-form label[for] {
+  margin-top: 20px;
+}
+.post-form .notice {
+  margin-top: 16px;
+}
+.post-form-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.post-photo {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  object-fit: contain;
+  background: var(--chrome);
+}
+.post-photo.loading,
+.post-photo.missing {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+  gap: 12px;
+  align-content: center;
+}
+.post-photo.missing p {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .post-form {
+    padding: 18px;
+  }
+  .post-form-actions > button {
+    flex: 1 1 0;
+  }
+}
+.chilli-row .remove-post {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.chilli-button[aria-disabled="true"] {
+  cursor: wait;
+}
+.post-form-actions [aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: wait;
+}
 
 /* CoEngineers design tokens used by the Chilli components. */
 :root {

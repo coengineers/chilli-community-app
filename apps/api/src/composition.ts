@@ -5,6 +5,14 @@ import { profileRepository } from "./modules/account/infrastructure/supabase";
 import { filesService } from "./modules/files/application/service";
 import { fileStore } from "./modules/files/infrastructure/supabase";
 import { weeksService } from "./modules/weeks/application/service";
+import { challengeService } from "./modules/challenge/application/service";
+import {
+  chilliStore,
+  memberStore,
+  nameStore,
+  photoStore,
+  postStore,
+} from "./modules/challenge/infrastructure/supabase";
 import {
   startPageStore,
   tickStore,
@@ -37,6 +45,14 @@ export async function services(config: Configuration, token: string) {
       weekStore(client),
       tickStore(client, data.user.id),
       startPageStore(client),
+    ),
+    challenge: challengeService(
+      data.user.id,
+      memberStore(client, data.user.id),
+      postStore(client, data.user.id),
+      nameStore(client),
+      photoStore(client),
+      chilliStore(client, data.user.id),
     ),
   };
 }

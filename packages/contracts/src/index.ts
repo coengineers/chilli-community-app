@@ -133,3 +133,48 @@ export const startPagesOutput = z.array(
 );
 export const startPageInput = z.object({ slug: startPageSlug }).strict();
 export const startPageResult = z.object({ page: startPageOutput.nullable() });
+
+// The challenge (Epic 2): the week's posts, as the app sends them.
+export const challengePhotoTypes = ["image/jpeg", "image/png", "image/webp"];
+export const maxCaptionLength = 280;
+export const weekPostsInput = z.object({ weekId: z.string().uuid() }).strict();
+export const challengePostOutput = z.object({
+  id: z.string().uuid(),
+  author: z.string().min(1).max(80),
+  mine: z.boolean(),
+  caption: z.string().max(maxCaptionLength),
+  createdAt: z.string(),
+  chillies: z.number().int().nonnegative(),
+  gaveChilli: z.boolean(),
+});
+export type ChallengePost = z.infer<typeof challengePostOutput>;
+export const weekPostsOutput = z.object({
+  member: z.boolean(),
+  posts: z.array(challengePostOutput).max(200),
+});
+export const challengePostId = z.string().uuid();
+export const challengePostInput = z
+  .object({
+    id: challengePostId,
+    weekId: z.string().uuid(),
+    caption: z.string().max(2000),
+  })
+  .strict();
+export const challengeMessages = {
+  notMember: "The week’s posts are for Chilli members.",
+  notPhoto: "Only photos can be posted. Choose a JPG, PNG or WebP photo.",
+  tooBig:
+    "That photo is too big to post, even made smaller. Try another photo.",
+  refused: "Check the information and try again.",
+  notFound: "That post has been removed.",
+};
+export const chilliInput = z
+  .object({ postId: challengePostId, give: z.boolean() })
+  .strict();
+export const chilliOutput = z.object({
+  postId: challengePostId,
+  chillies: z.number().int().nonnegative(),
+  gaveChilli: z.boolean(),
+});
+export const removePostInput = z.object({ postId: challengePostId }).strict();
+export const removePostOutput = z.object({ removed: z.literal(true) });

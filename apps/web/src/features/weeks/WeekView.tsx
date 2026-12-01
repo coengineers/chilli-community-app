@@ -1,6 +1,7 @@
 import { captureMode } from "../../lib/capture";
 import { Clock, UtensilsCrossed } from "lucide-react";
 import { VideoPlayer } from "./VideoPlayer";
+import { WeekPosts } from "../challenge/WeekPosts";
 import { Progress, TickBox, useWeekTicks } from "./ticks";
 import type { Week } from "../../../../../packages/contracts/src";
 export function WeekLabels({ week }: { week: Week }) {
@@ -106,6 +107,7 @@ export function WeekView({
           <p className="post-job">{post.job}</p>
 
           <TickBox thing="post" week={week} ticks={ticks} />
+          <WeekPosts weekId={week.id} />
         </article>
       ) : null}
     </div>

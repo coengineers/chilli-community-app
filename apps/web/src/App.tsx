@@ -55,6 +55,11 @@ const routeTree = rootRoute.addChildren([
   }),
   createRoute({
     getParentRoute: () => rootRoute,
+    path: "/community",
+    component: () => <ThisWeek section="post" />,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
     path: "/this-week",
     component: ThisWeek,
   }),

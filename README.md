@@ -1,21 +1,18 @@
-# Week 15 | First journey
+# Week 16 | Next journey
 
-Home leads members to a recipe, a short video and one job for their plant. Members can tick each item as they go. Each account has its own progress.
+Members can add a photo and a note to the shared windowsill, see other members’ posts and react with a chilli. Only the author can remove their post. Photos stay in private storage, and members keep their own ticks and files.
 
 ## Where to look
 
-- [First journey notes](docs/course/week-15-first-journey.md)
-- [This week screen](apps/web/src/features/weeks/ThisWeek.tsx)
-- [Progress controls](apps/web/src/features/weeks/ticks.tsx)
-- [Local app setup](docs/DEVELOPING.md)
-- [Database rules for ticks](supabase/migrations/20260923000200_ticks.sql)
+- [Weekly post notes](docs/course/week-16-next-journey.md)
+- [Community screen](apps/web/src/features/challenge/WeekPosts.tsx)
+- [Photo storage rules](supabase/migrations/20260923000600_challenge_photos.sql)
+- [Rules for removing a post](supabase/migrations/20260923000800_remove_own_posts.sql)
 
 ## How it was checked
 
-The course captured the journey locally, including the three items and progress controls. Its done test asks members to sign back in and find their ticks. A physical phone try remained open.
-
-To run the basic checks, install Node 22.19 or later and pnpm 10.33.2. Run `pnpm install --frozen-lockfile` and `pnpm typecheck` in this folder. The first install needs internet access unless the packages are cached. Type-checking needs no accounts or keys. At this checkpoint TypeScript flags an old Files menu condition.
+The course captured the post and shared view locally. The done test covers what another member can see and what only the author can do. A physical phone try remained open.
 
 ## What comes next
 
-Week 16 lets members share a windowsill photo and note.
+Week 17 adds test payments and ties membership to access.
