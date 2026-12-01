@@ -2996,6 +2996,18 @@ body:has(.demo-label) {
   margin-top: auto;
 }
 
+/* Recipe names can wrap inside the week card at phone widths. */
+.week-hero-body,
+.week-thing {
+  min-width: 0;
+}
+
+.week-hero-body h1,
+.week-hero-body h2,
+.week-thing h2 {
+  overflow-wrap: anywhere;
+}
+
 /* CoEngineers design tokens used by the Chilli components. */
 :root {
   --space-1: 8px;

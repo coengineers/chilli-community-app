@@ -1,19 +1,19 @@
-# Week 18 | Test as your members would
+# Week 19 | Make the changes and put it live
 
-Chilli wrote a member walkthrough with expected results and graded earlier issues. The browser check follows the recipe, video, plant job, tick and photo post.
+Long recipe titles now wrap on narrow screens. Chilli wrote down what to check before release, including joining, sign-in, recovery and a way back if the release fails.
 
 ## Where to look
 
-- [Walkthrough and issue list](docs/course/week-18-member-test.md)
-- [Browser check](scripts/course-main-path.mjs)
-- [Shared browser steps](scripts/course-browser.mjs)
+- [Release checklist](docs/course/week-19-launch.md)
+- [Narrow-screen styles](apps/web/src/styles.css)
+- [Earlier member walkthrough](docs/course/week-18-member-test.md)
 
 ## How it was checked
 
-The course’s local check passed in Chrome at 390 pixels wide. The tick and post were still there after reload. A fresh walkthrough with a person on a physical phone remained open.
+The release notes carry forward the local browser pass from Week 18. The revised recipe title and signed-out route still needed a hosted phone check.
 
 The local course runner requires macOS and `lsof`.
 
 ## What comes next
 
-Week 19 fixes the clipped recipe title and records the launch checks.
+Week 20 tightens access to member media and data.
