@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { openCourse } from "./course-local.mjs";
 
-const stack = await openCourse("week-21");
+const stack = await openCourse(process.argv[2] ?? "week-20");
 try {
   const child = spawn(
     "pnpm",

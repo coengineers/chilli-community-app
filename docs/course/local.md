@@ -15,7 +15,7 @@ accounts for this run. Stop the runner with Ctrl+C.
 
 The optional browser checks need Google Chrome. With Week 21 checked out,
 `node scripts/course-main-path.mjs` runs the Week 18 walkthrough and
-`node scripts/course-security.mjs` checks Week 21 membership boundaries with
+`node scripts/course-security.mjs week-21` checks Week 21 membership boundaries with
 Stripe requests mocked. Use `node shots.mjs week-21` for local captures. They
 go to `.local/course-shots` by default. The Week 19 capture can also use a
 local landing page you supply in `CHILLI_LANDING_HTML`.

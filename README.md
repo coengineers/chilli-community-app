@@ -2,6 +2,10 @@
 
 Chilli planned a six-week pilot and tracked joining, ticks and posts. The founder’s area records six invitations and four joins. A member asked for a Tuesday reminder, so the founder added it to their plan and sends it by hand.
 
+Joining opened after the three checks passed.
+
+Joining stays open after the Week 20 checks. The pilot runs from 17 November to 27 December, and the feedback log records people by role.
+
 ## Where to look
 
 - [Pilot plan and measures](docs/course/week-21-pilot.md)

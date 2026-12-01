@@ -390,7 +390,7 @@ describe.skipIf(!process.env.CHILLI_COURSE_SECURITY)(
           })
         ).status,
       ).toBe(503);
-      const opens = Date.parse("2026-10-18T23:00:00Z");
+      const opens = Date.parse("2026-11-16T00:00:00Z");
       const nowSpy = vi.spyOn(Date, "now").mockReturnValue(opens - 3600000);
       try {
         expect((await checkout(tokens.dee)).status).toBe(201);

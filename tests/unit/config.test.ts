@@ -9,7 +9,7 @@ const base = {
 it("accepts a complete local configuration and strips undeclared bindings", () => {
   expect(
     parseConfiguration({ ...base, PRIVATE_VALUE: "never-shared" }),
-  ).toEqual(base);
+  ).toEqual({ ...base, JOINING: "closed" });
 });
 it.each(["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "APP_ORIGIN", "APP_ENV"])(
   "rejects a missing %s",
@@ -26,7 +26,10 @@ it("accepts HTTPS hosted configuration and rejects insecure origins", () => {
     APP_ORIGIN: "https://business.example",
     SUPABASE_URL: "https://project.example.test",
   };
-  expect(parseConfiguration(hosted)).toEqual(hosted);
+  expect(parseConfiguration({ ...hosted, JOINING: "open" })).toEqual({
+    ...hosted,
+    JOINING: "open",
+  });
   expect(() =>
     parseConfiguration({ ...hosted, APP_ORIGIN: "http://business.example" }),
   ).toThrow();
@@ -37,7 +40,7 @@ it("accepts the public demo's shared login, and only as a pair", () => {
     DEMO_EMAIL: "demo@example.test",
     DEMO_PASSWORD: "REPLACE_WITH_TEST_PASSWORD",
   };
-  expect(parseConfiguration(demo)).toEqual(demo);
+  expect(parseConfiguration(demo)).toEqual({ ...demo, JOINING: "closed" });
   expect(() =>
     parseConfiguration({ ...base, DEMO_EMAIL: "demo@example.test" }),
   ).toThrow();

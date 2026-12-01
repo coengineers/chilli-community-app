@@ -13,6 +13,17 @@ Then walk the public demo as read-only and confirm that its password never leave
 the server. Hosted phone checks remain open. Local suite evidence is in the
 course rework report and `scripts/course-security.mjs`.
 
-Keep test and live Stripe data separate. Provider delivery, hosted email, backup
+On Monday 16 November, the course story runs the security, payment and
+member-access checks before opening joining. Before switching on a live copy,
+repeat those three checks on the test address. If they all pass, use the
+`live` Worker settings with `JOINING` set to `open`, enable new-user
+sign-ups in the hosted Supabase Auth settings and allow the app's
+`/membership` email confirmation redirect. Joining takes a new member to
+the £8 monthly membership page.
+
+Set the live Stripe price, API key, webhook signing secret and live database
+service key in the host's settings using the names in
+[.env.example](../../.env.example). Use the webhook events listed in the
+[Week 17 payment notes](week-17-payments.md). Keep test and live Stripe data separate. Provider delivery, hosted email, backup
 and restore of private files, and a live-owner practice-account walkthrough still
-need evidence before release.
+need evidence before opening a live copy.
