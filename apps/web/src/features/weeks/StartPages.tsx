@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { api } from "../../lib/client";
+import { api, founderName } from "../../lib/client";
 import { PageHeading } from "../../ui/primitives";
 import { LoadProblem } from "./problems";
 export function YoursFromTheStart() {
@@ -24,9 +24,21 @@ export function YoursFromTheStart() {
               params={{ slug: page.slug }}
               className="start-page-link"
             >
-              <span className="thing-kind">One page</span>
-              <span className="start-page-title">{page.title}</span>
-              <span className="start-page-summary">{page.summary}</span>
+              {page.photo && (
+                <img
+                  className="start-page-photo"
+                  src={page.photo.src}
+                  alt={page.photo.alt}
+                  loading="lazy"
+                  width={600}
+                  height={450}
+                />
+              )}
+              <span className="start-page-text">
+                <span className="thing-kind">One page</span>
+                <span className="start-page-title">{page.title}</span>
+                <span className="start-page-summary">{page.summary}</span>
+              </span>
               <ArrowUpRight size={18} aria-hidden="true" />
             </Link>
           </li>
@@ -71,14 +83,13 @@ export function StartPage() {
           </PageHeading>
           {page.isDraft && (
             <span className="week-labels">
-              <span className="chip">Draft: the founder writes his own</span>
+              <span className="chip">Draft: {founderName} writes her own</span>
             </span>
           )}
           <article className="week-thing start-page">
             {page.photo && (
               <figure className="recipe-photo">
                 <img src={page.photo.src} alt={page.photo.alt} />
-                <figcaption>Illustrative</figcaption>
               </figure>
             )}
             {page.sections.map((section) => (

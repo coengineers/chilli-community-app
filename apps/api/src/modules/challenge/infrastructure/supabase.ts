@@ -5,21 +5,20 @@ import type {
   NameStore,
   PhotoStore,
   PostStore,
+  ReplyStore,
 } from "../application/service";
 import { photoTypes, type PhotoType } from "../domain/post";
-export function memberStore(
-  client: SupabaseClient,
-  actorId: string,
-): MemberStore {
+/**
+ * Whether the signed-in person is a Chilli member: on the practice list, let in by a
+ * Gumroad sale, or the founder. Asks the store's my_access(), built on the same is_member() rule
+ * its row rules use, so the screens and the store never disagree about who is a member.
+ */
+export function memberStore(client: SupabaseClient): MemberStore {
   return {
     async isMember() {
-      const { data, error } = await client
-        .from("members")
-        .select("member_id")
-        .eq("member_id", actorId)
-        .maybeSingle();
-      if (error) throw new Error("DEPENDENCY_UNAVAILABLE");
-      return data !== null;
+      const { data, error } = await client.rpc("my_access").single();
+      if (error || !data) throw new Error("DEPENDENCY_UNAVAILABLE");
+      return (data as { member: boolean }).member === true;
     },
   };
 }
@@ -175,6 +174,34 @@ export function chilliStore(
         .eq("member_id", actorId)
         .eq("post_id", postId);
       if (error) throw new Error("DEPENDENCY_UNAVAILABLE");
+    },
+  };
+}
+export function replyStore(client: SupabaseClient): ReplyStore {
+  return {
+    async forPosts(postIds) {
+      if (!postIds.length) return [];
+      const { data, error } = await client.rpc("post_replies", {
+        post_ids: postIds,
+      });
+      if (error) throw new Error("DEPENDENCY_UNAVAILABLE");
+      return (
+        data as {
+          id: string;
+          post_id: string;
+          author: string;
+          is_founder: boolean;
+          body: string;
+          created_at: string;
+        }[]
+      ).map((row) => ({
+        id: row.id,
+        postId: row.post_id,
+        author: row.author,
+        isFounder: row.is_founder,
+        body: row.body,
+        createdAt: row.created_at,
+      }));
     },
   };
 }

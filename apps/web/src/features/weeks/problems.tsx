@@ -19,15 +19,18 @@ export function LoadProblem({
   error,
   what,
   retry,
+  note = "Nothing you ticked is lost.",
 }: {
   error: unknown;
   what: string;
   retry: () => void;
+  /** A reassuring line for members; the founder’s area has none. */
+  note?: string;
 }) {
   if (sessionEnded(error)) return <SessionEnded />;
   return (
     <Notice error>
-      We can’t load {what} right now. Nothing you ticked is lost.{" "}
+      We can’t load {what} right now.{note ? " " + note : ""}{" "}
       <button type="button" className="notice-action" onClick={retry}>
         Try again
       </button>

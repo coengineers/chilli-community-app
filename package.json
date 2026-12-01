@@ -1,6 +1,6 @@
 {
   "name": "chilli-app",
-  "version": "0.1.0",
+  "version": "1.0.0-pilot.2",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.33.2",
@@ -23,7 +23,8 @@
     "verify:browsers": "supabase db lint --local --schema public --fail-on warning && pnpm test:e2e",
     "verify": "pnpm verify:source && pnpm verify:browsers",
     "online": "pnpm build && wrangler deploy --env online --keep-vars",
-    "provision": "node scripts/provision.mjs"
+    "provision": "node scripts/provision.mjs",
+    "uat": "playwright test --project=uat-phone --project=uat-desktop"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.116.0",
@@ -31,13 +32,13 @@
     "@tanstack/react-router": "1.170.38",
     "@trpc/client": "11.19.0",
     "@trpc/server": "11.19.0",
-    "@modelcontextprotocol/sdk": "1.31.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "drizzle-orm": "0.45.2",
-    "hono": "4.13.11",
+    "hono": "4.13.14",
     "lucide-react": "1.47.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "zod": "4.6.5"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
@@ -50,8 +51,8 @@
     "drizzle-kit": "0.31.10",
     "prettier": "3.9.8",
     "typescript": "5.9.3",
-    "vite": "8.3.0",
-    "vitest": "5.0.1",
+    "vite": "8.3.5",
+    "vitest": "5.0.5",
     "wrangler": "4.135.0"
   }
 }

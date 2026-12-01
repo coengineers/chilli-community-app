@@ -2,7 +2,8 @@
 export interface Recipe {
   title: string;
   intro: string;
-  photo: { src: string; alt: string };
+  /** Practice photos are Illustrative; the founder’s own are not labelled. */
+  photo: { src: string; alt: string; illustrative?: boolean };
   time: string;
   makes: string;
   ingredients: string[];
@@ -12,9 +13,12 @@ export interface Recipe {
 export interface Video {
   title: string;
   length: string;
-  poster: string;
+  poster?: string;
+  /** A file served with the app's pages, or where the founder keeps the video (https). */
   sources: { src: string; type: "video/webm" | "video/mp4" }[];
-  captions: string;
+  /** Captions as a file served with the app's pages, or as WebVTT text the founder added. */
+  captions?: string;
+  captionsText?: string;
   practice: boolean;
 }
 export interface Post {

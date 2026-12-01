@@ -4,17 +4,26 @@ import { Check } from "lucide-react";
 import type { Week, WeekThing } from "../../../../../packages/contracts/src";
 import { api, sessionEnded } from "../../lib/client";
 import { SessionEnded } from "./problems";
+import { isDemoRefusal, demoRefusalMessage } from "../../lib/refusals";
 import { Notice } from "../../ui/primitives";
 export const thingLabels: Record<WeekThing, { kind: string; tick: string }> = {
   recipe: { kind: "Recipe", tick: "I made it" },
   video: { kind: "Video", tick: "I’ve watched it" },
   post: { kind: "This week’s job", tick: "Mark job done" },
 };
-export function Progress({ ticked }: { ticked: WeekThing[] }) {
+export function Progress({
+  ticked,
+  suffix = "",
+}: {
+  ticked: WeekThing[];
+  suffix?: string;
+}) {
   const done = ticked.length;
   return (
     <div className="week-progress">
-      <strong>{done} of 3 done</strong>
+      <strong>
+        {done} of 3 done{suffix ? " " + suffix : ""}
+      </strong>
       <span className="progress-track" aria-hidden="true">
         <span style={{ width: (done / 3) * 100 + "%" }} />
       </span>
@@ -31,6 +40,7 @@ export function useWeekTicks(week: Week) {
   const [pending, setPending] = useState<Pending>({});
   const [failed, setFailed] = useState<Pending>({});
   const [ended, setEnded] = useState(false);
+  const [refused, setRefused] = useState(false);
   const queue = useRef<Promise<void>>(Promise.resolve());
   function save(thing: WeekThing, done: boolean) {
     setPending((p) => ({ ...p, [thing]: done }));
@@ -50,15 +60,18 @@ export function useWeekTicks(week: Week) {
         qc.setQueryData(["week", week.number], (old: unknown) => update(old));
         void qc.invalidateQueries({ queryKey: ["pastWeeks"] });
       } catch (error) {
-        if (sessionEnded(error)) setEnded(true);
-        setFailed((f) => ({ ...f, [thing]: done }));
+        if (isDemoRefusal(error)) setRefused(true);
+        else {
+          if (sessionEnded(error)) setEnded(true);
+          setFailed((f) => ({ ...f, [thing]: done }));
+        }
       } finally {
         setPending((p) => ({ ...p, [thing]: undefined }));
       }
     });
     return queue.current;
   }
-  return { pending, failed, ended, save };
+  return { pending, failed, ended, refused, save };
 }
 export function TickBox({
   thing,
@@ -91,6 +104,7 @@ export function TickBox({
           {busy ? "Saving…" : checked ? "Done" : "To do"}
         </span>
       </label>
+      {ticks.refused && !busy && <Notice>{demoRefusalMessage}</Notice>}
       {retry !== undefined && !busy && ticks.ended && <SessionEnded />}
       {retry !== undefined && !busy && !ticks.ended && (
         <Notice error>

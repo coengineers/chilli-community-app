@@ -51,6 +51,39 @@ try {
   const b = client();
   const loginB = await b.auth.signInWithPassword({ email, password });
   assert.equal(loginB.error, null);
+  // Epic 3: signed in without a membership, B reads no weeks and no pages, in storage or the app.
+  assert.deepEqual((await b.from("weeks").select("id")).data, []);
+  assert.deepEqual((await b.from("start_pages").select("slug")).data, []);
+  for (const path of ["thisWeek", "pastWeeks", "startPages"])
+    assert.equal(
+      (
+        await fetch(base + "/api/trpc/" + path, {
+          headers: {
+            Authorization: "Bearer " + loginB.data.session.access_token,
+          },
+        })
+      ).status,
+      403,
+      path + " refuses someone without a membership",
+    );
+  assert.ok(
+    (
+      await b.from("ticks").insert({
+        member_id: bId,
+        week_id: (
+          await admin.from("weeks").select("id").eq("number", 1).single()
+        ).data.id,
+        thing: "recipe",
+      })
+    ).error,
+    "no ticks without a membership",
+  );
+  // From here B is a practice member too, for the ticks privacy checks.
+  assert.equal(
+    (await admin.from("members").insert({ member_id: bId, is_practice: true }))
+      .error,
+    null,
+  );
   // Weeks: members read open weeks only; someone signed out reads nothing.
   const open = await a.from("weeks").select("id, number, opens_at");
   assert.equal(open.error, null);
@@ -218,7 +251,7 @@ try {
   );
   await a.from("ticks").delete().eq("member_id", aId);
   console.log(
-    "PASS: open weeks only, nothing signed out, no member edits, This week through the app, own ticks only (storage and app), no ticks for others, on unopened weeks or signed out.",
+    "PASS: members only (no weeks, pages or ticks without a membership), open weeks only, nothing signed out, no member edits, This week through the app, own ticks only (storage and app), no ticks for others, on unopened weeks or signed out.",
   );
 } finally {
   await admin.from("weeks").delete().eq("id", future.data.id);

@@ -30,12 +30,15 @@ test("new learner creates an account and recovers it through local email", async
     await page
       .getByRole("button", { name: "Create practice account", exact: true })
       .click();
+    // A new account has no Chilli membership yet (Epic 3): it lands on the not-active page.
     await expect(
-      page.getByRole("heading", { name: "A strong foundation.", exact: false }),
+      page.getByRole("heading", {
+        name: "Your Chilli membership isn’t active yet.",
+      }),
     ).toBeVisible();
     const users = await admin.auth.admin.listUsers();
     userId = users.data.users.find((u) => u.email === email)?.id;
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await page.getByRole("button", { name: "Forgot password?" }).click();
     await page.getByLabel("Email address").fill(email);
     await page.getByRole("button", { name: "Send recovery link" }).click();
@@ -45,7 +48,7 @@ test("new learner creates an account and recovers it through local email", async
     await expect
       .poll(async () => {
         const response = await request.get(
-          "http://127.0.0.1:58324/api/v1/messages",
+          "http://127.0.0.1:21923/api/v1/messages",
         );
         const data = z
           .object({
@@ -65,7 +68,7 @@ test("new learner creates an account and recovers it through local email", async
       })
       .toBe(true);
     const mailResponse = await request.get(
-      "http://127.0.0.1:58324/api/v1/message/" + mailId,
+      "http://127.0.0.1:21923/api/v1/message/" + mailId,
     );
     const mail = z
       .object({ HTML: z.string() })
@@ -74,11 +77,11 @@ test("new learner creates an account and recovers it through local email", async
       "&amp;",
       "&",
     );
-    if (!link || !link.startsWith("http://127.0.0.1:58321/auth/v1/verify"))
+    if (!link || !link.startsWith("http://127.0.0.1:21921/auth/v1/verify"))
       throw Error("Expected local recovery link.");
     await page.goto(link);
     await expect(
-      page.getByRole("heading", { name: "A space that feels like you." }),
+      page.getByRole("heading", { name: "Change your password", exact: true }),
     ).toBeVisible();
     const replacement = randomBytes(24).toString("base64url");
     await page.getByLabel("New password", { exact: true }).fill(replacement);
@@ -89,12 +92,24 @@ test("new learner creates an account and recovers it through local email", async
       "Your password has been changed",
     );
     await capture(page, info, "11-password-recovered");
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await page.getByLabel("Email address").fill(email);
     await page.getByLabel("Password", { exact: true }).fill(replacement);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    // The recovery link leaves the browser on My account, so signing back in lands there.
     await expect(
-      page.getByRole("heading", { name: "A space that feels like you." }),
+      page.getByRole("heading", {
+        name: "Your Chilli Community details.",
+        exact: true,
+      }),
+    ).toBeVisible();
+    // The account has no membership, so the rest of the app shows the not-active page.
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", {
+        name: "Your Chilli membership isn’t active yet.",
+        exact: true,
+      }),
     ).toBeVisible();
   } finally {
     if (userId) await admin.auth.admin.deleteUser(userId);

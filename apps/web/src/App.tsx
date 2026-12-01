@@ -1,5 +1,4 @@
-import { brand } from "./brand";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type JSX } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -14,6 +13,7 @@ import { SessionContext, queryClient } from "./lib/session";
 import { auth } from "./lib/client";
 import { PageHeading } from "./ui/primitives";
 import { Shell } from "./ui/Shell";
+import { DemoLabel } from "./ui/DemoLabel";
 import { Overview } from "./features/overview/Overview";
 import { Account } from "./features/account/Account";
 import { Files } from "./features/files/Files";
@@ -21,18 +21,45 @@ import { Guide } from "./features/guide/Guide";
 import { ThisWeek } from "./features/weeks/ThisWeek";
 import { PastWeek, PastWeeks } from "./features/weeks/PastWeeks";
 import { StartPage } from "./features/weeks/StartPages";
+import { later } from "./features/weeks/later";
+import { MembersOnly, Membership } from "./features/members/Access";
+import { FounderOnly, FounderArea } from "./features/founder/FounderArea";
+import { Members } from "./features/founder/Members";
+import { AddWeek } from "./features/founder/AddWeek";
+/** the founder’s area, for the founder only. */
+const founderOnly = (Page: () => JSX.Element) =>
+  function FounderPage() {
+    return (
+      <FounderOnly>
+        <Page />
+      </FounderOnly>
+    );
+  };
+/** The week's content, for members only. */
+const membersOnly = (Page: () => JSX.Element) =>
+  function MembersPage() {
+    return (
+      <MembersOnly>
+        <Page />
+      </MembersOnly>
+    );
+  };
+/** A page the plan holds back from version 1 shows Page not found until it is switched on. */
+const waitsFor = (on: boolean) => () => {
+  if (!on) throw notFound();
+};
 const rootRoute = createRootRoute({
   component: Shell,
   notFoundComponent: () => (
     <>
       <PageHeading
-        eyebrow={brand.notFoundEyebrow}
-        title={brand.notFoundHeading}
+        eyebrow="PAGE NOT FOUND"
+        title="Let’s get you back on track."
       >
-        {brand.notFoundDescription}
+        That page isn’t part of Chilli Community.
       </PageHeading>
       <Link className="primary" to="/">
-        Back to overview
+        Back to Home
       </Link>
     </>
   ),
@@ -41,51 +68,71 @@ const routeTree = rootRoute.addChildren([
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/",
-    component: Overview,
+    component: membersOnly(Overview),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/membership",
+    component: Membership,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/membership/pay",
+    component: () => <Membership pay />,
   }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/recipes",
-    component: () => <ThisWeek section="recipe" />,
+    component: membersOnly(() => <ThisWeek section="recipe" />),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/videos",
-    component: () => <ThisWeek section="video" />,
+    component: membersOnly(() => <ThisWeek section="video" />),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/community",
-    component: () => <ThisWeek section="post" />,
+    component: membersOnly(() => <ThisWeek section="post" />),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/this-week",
-    component: ThisWeek,
+    component: membersOnly(ThisWeek),
   }),
+  // Past weeks and the pages from the start wait (see later.ts): until then their addresses are not found.
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/past-weeks",
-    beforeLoad: () => {
-      throw notFound();
-    },
-    component: PastWeeks,
+    beforeLoad: waitsFor(later.pastWeeks),
+    component: membersOnly(PastWeeks),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/weeks/$number",
-    beforeLoad: () => {
-      throw notFound();
-    },
-    component: PastWeek,
+    beforeLoad: waitsFor(later.pastWeeks),
+    component: membersOnly(PastWeek),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/yours/$slug",
-    beforeLoad: () => {
-      throw notFound();
-    },
-    component: StartPage,
+    beforeLoad: waitsFor(later.startPages),
+    component: membersOnly(StartPage),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/founder-area",
+    component: founderOnly(FounderArea),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/founder-area/add-week",
+    component: founderOnly(AddWeek),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/founder-area/members",
+    component: founderOnly(Members),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
@@ -126,13 +173,14 @@ export function App() {
   if (loading)
     return (
       <div className="startup-error" role="status">
-        Opening your workspace…
+        Opening Chilli Community…
       </div>
     );
   return (
     <SessionContext.Provider value={session}>
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
+        <DemoLabel />
       </QueryClientProvider>
     </SessionContext.Provider>
   );

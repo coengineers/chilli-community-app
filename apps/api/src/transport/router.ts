@@ -16,6 +16,9 @@ import {
   removePostOutput,
   chilliOutput,
   weekPostsOutput,
+  accessOutput,
+  memberListOutput,
+  founderWeeksOutput,
 } from "../../../../packages/contracts/src";
 import type { Services } from "../composition";
 const t = initTRPC.context<{ services: Services }>().create({
@@ -37,7 +40,31 @@ const protectedProcedure = t.procedure.use(async ({ next }) => {
     throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
   }
 });
+/** The week's content is for members only: a refusal keeps its meaning, anything else is a plain failure. */
+const memberProcedure = t.procedure.use(async ({ next }) => {
+  const result = await next();
+  if (!result.ok && result.error.cause?.message === "NOT_A_MEMBER")
+    throw new TRPCError({ code: "FORBIDDEN" });
+  return result;
+});
+/** the founder’s area is for the founder only: anyone else is refused. */
+const founderProcedure = t.procedure.use(async ({ next }) => {
+  const result = await next();
+  const why = !result.ok ? result.error.cause?.message : undefined;
+  if (why === "NOT_FOUNDER") throw new TRPCError({ code: "FORBIDDEN" });
+  if (why === "REFUSED") throw new TRPCError({ code: "BAD_REQUEST" });
+  return result;
+});
 export const appRouter = t.router({
+  founderWeeks: founderProcedure
+    .output(founderWeeksOutput)
+    .query(({ ctx }) => ctx.services.publishing.weeks()),
+  founderMembers: founderProcedure
+    .output(memberListOutput)
+    .query(({ ctx }) => ctx.services.members.members()),
+  access: protectedProcedure
+    .output(accessOutput)
+    .query(({ ctx }) => ctx.services.members.access()),
   profile: protectedProcedure
     .output(profileOutput)
     .query(({ ctx }) => ctx.services.account.get()),
@@ -45,24 +72,24 @@ export const appRouter = t.router({
     .input(profileInput)
     .output(profileOutput)
     .mutation(({ ctx, input }) => ctx.services.account.save(input.displayName)),
-  thisWeek: protectedProcedure
+  thisWeek: memberProcedure
     .output(thisWeekOutput)
     .query(({ ctx }) => ctx.services.weeks.thisWeek()),
-  pastWeeks: protectedProcedure
+  pastWeeks: memberProcedure
     .output(pastWeeksOutput)
     .query(({ ctx }) => ctx.services.weeks.pastWeeks()),
-  week: protectedProcedure
+  week: memberProcedure
     .input(weekNumberInput)
     .output(thisWeekOutput)
     .query(({ ctx, input }) => ctx.services.weeks.week(input.number)),
-  startPages: protectedProcedure
+  startPages: memberProcedure
     .output(startPagesOutput)
     .query(({ ctx }) => ctx.services.weeks.startPages()),
-  startPage: protectedProcedure
+  startPage: memberProcedure
     .input(startPageInput)
     .output(startPageResult)
     .query(({ ctx, input }) => ctx.services.weeks.startPage(input.slug)),
-  tick: protectedProcedure
+  tick: memberProcedure
     .input(tickInput)
     .output(tickOutput)
     .mutation(({ ctx, input }) =>

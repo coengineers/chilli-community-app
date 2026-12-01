@@ -4,23 +4,38 @@ import { secureHeaders } from "hono/secure-headers";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { parseConfiguration } from "../../../packages/config/src";
+import { demoMessage, parseConfiguration } from "../../../packages/config/src";
 import {
   challengeMessages,
   challengePostId,
   challengePostInput,
+  weekDraftInput,
+  weekMessages,
   fileName,
   maxFileBytes,
   mimeTypes,
+  notOpenYet,
 } from "../../../packages/contracts/src";
 import { services, type Services } from "./composition";
+import {
+  stripeMembership,
+  stripeSettings,
+} from "./modules/members/infrastructure/stripe";
+import { WeekProblem } from "./modules/weeks/application/publishing";
+import { missingMessage } from "./modules/weeks/domain/publishing";
 import { appRouter } from "./transport/router";
+import { appVersion } from "./version";
 
 const app = new Hono<{
   Bindings: Env;
   Variables: { requestId: string; services: Services };
 }>();
 app.use("*", secureHeaders());
+// This is a members' app: search engines are never invited in.
+app.use("*", async (c, next) => {
+  await next();
+  c.header("X-Robots-Tag", "noindex, nofollow");
+});
 app.use("/api/*", async (c, next) => {
   const requestId = crypto.randomUUID();
   c.set("requestId", requestId);
@@ -41,9 +56,9 @@ app.use("/api/*", async (c, next) => {
     }),
   );
 });
-// Liveness: answers even before the app has its database and settings, so a new copy
-// can be seen to be online. It reveals nothing else.
-app.get("/api/health", (c) => c.json({ status: "ok", version: "0.1.0" }));
+// Liveness and the release number: answers even before the app has its database and settings,
+// so anyone can see which release is live. It reveals nothing else.
+app.get("/api/health", (c) => c.json({ status: "ok", version: appVersion }));
 app.use(
   "/api/*",
   bodyLimit({
@@ -53,7 +68,15 @@ app.use(
   }),
 );
 app.use("/api/*", async (c, next) => {
-  const config = parseConfiguration(c.env);
+  // No database or settings yet: say the app is not open, never that a connection failed.
+  const config = (() => {
+    try {
+      return parseConfiguration(c.env);
+    } catch {
+      return null;
+    }
+  })();
+  if (!config) return c.json(notOpenYet, 503);
   if (
     config.APP_ENV === "local" &&
     !["127.0.0.1", "localhost"].includes(new URL(c.req.url).hostname)
@@ -74,6 +97,38 @@ app.get("/api/config", (c) => {
     url: config.SUPABASE_URL,
     publishableKey: config.SUPABASE_PUBLISHABLE_KEY,
     local: config.APP_ENV === "local",
+    demo: Boolean(config.DEMO_EMAIL && config.DEMO_PASSWORD),
+  });
+});
+app.post("/api/demo/session", async (c) => {
+  const config = parseConfiguration(c.env);
+  if (!config.DEMO_EMAIL || !config.DEMO_PASSWORD)
+    return c.json({ error: "Not found." }, 404);
+  const client = createClient(
+    config.SUPABASE_URL,
+    config.SUPABASE_PUBLISHABLE_KEY,
+    {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input, init) =>
+          fetch(input, { ...init, signal: AbortSignal.timeout(5000) }),
+      },
+    },
+  );
+  const { data, error } = await client.auth.signInWithPassword({
+    email: config.DEMO_EMAIL,
+    password: config.DEMO_PASSWORD,
+  });
+  if (error || !data.session)
+    return c.json({ error: "The demo could not open." }, 503);
+  const permission = await client.rpc("is_demo", {
+    person: data.session.user.id,
+  });
+  if (permission.error || permission.data !== true)
+    return c.json({ error: "The demo could not open." }, 503);
+  return c.json({
+    access_token: data.session.access_token,
+    refresh_token: data.session.refresh_token,
   });
 });
 app.get("/api/ready", async (c) => {
@@ -90,6 +145,23 @@ app.get("/api/ready", async (c) => {
   } catch {
     return c.json({ status: "unavailable" }, 503);
   }
+});
+app.post("/api/stripe/webhook", async (c) => {
+  const config = parseConfiguration(c.env);
+  const settings = stripeSettings(config, c.env);
+  if (!settings) return c.json({ error: "Not found." }, 404);
+  const signature = c.req.header("Stripe-Signature");
+  if (!signature || signature.length > 4096)
+    return c.json({ error: "Invalid signature." }, 400);
+  const raw = await c.req.text();
+  if (raw.length > 262144) return c.json({ error: "Event is too large." }, 413);
+  const valid = await stripeMembership(config, settings).receive(
+    raw,
+    signature,
+  );
+  return valid
+    ? c.json({ received: true })
+    : c.json({ error: "Invalid event." }, 400);
 });
 app.use("/api/*", async (c, next) => {
   const auth = c.req.header("Authorization");
@@ -109,7 +181,37 @@ app.use("/api/*", async (c, next) => {
       unauthorised ? 401 : 503,
     );
   }
+  // The public demo: the shared member can look at everything and change nothing. The database
+  // refuses the writes too (see the demo_read_only migration); this gives a clear answer first.
+  if (
+    c.get("services").demo &&
+    !["GET", "HEAD", "OPTIONS"].includes(c.req.method)
+  )
+    return c.json({ error: demoMessage, demo: true }, 403, {
+      "X-Demo-Refused": "1",
+    });
   await next();
+});
+app.post("/api/stripe/checkout", async (c) => {
+  const config = parseConfiguration(c.env);
+  const settings = stripeSettings(config, c.env);
+  if (!settings)
+    return c.json({ error: "Stripe test Checkout is unavailable." }, 503);
+  const member = c.get("services");
+  if (!member.emailConfirmed)
+    return c.json({ error: "Confirm your email first." }, 403);
+  if ((await member.members.access()).member)
+    return c.json({ error: "Your membership is already active." }, 409);
+  const url = await stripeMembership(config, settings).checkout(member.userId);
+  return url
+    ? c.json({ url }, 201)
+    : c.json(
+        {
+          error:
+            "There are no places available or you already have a subscription.",
+        },
+        409,
+      );
 });
 app.all("/api/trpc/*", (c) =>
   fetchRequestHandler({
@@ -204,8 +306,72 @@ app.get("/api/challenge/photos/:postId", async (c) => {
     return c.json({ error: message }, status);
   }
 });
+// Adding next week (Epic 3): the founder only. The week and its recipe photo arrive together.
+function weekProblem(error: unknown): [string, 400 | 403 | 413 | 415] {
+  if (error instanceof WeekProblem) {
+    if (error.kind === "MISSING") return [missingMessage(error.missing), 400];
+    if (error.kind === "NOT_A_PHOTO") return [weekMessages.notPhoto, 415];
+    if (error.kind === "TOO_BIG") return [weekMessages.tooBig, 413];
+    if (error.kind === "NOT_CAPTIONS") return [weekMessages.notCaptions, 400];
+    if (error.kind === "NOT_A_VIDEO_ADDRESS")
+      return [weekMessages.notVideoAddress, 400];
+    return [weekMessages.past, 400];
+  }
+  if (error instanceof Error && error.message === "NOT_FOUNDER")
+    return [weekMessages.notFounder, 403];
+  throw error;
+}
+app.post("/api/weeks", async (c) => {
+  // The founder only: anyone else is refused before anything they sent is read.
+  if (!(await c.get("services").members.access()).founder)
+    return c.json({ error: weekMessages.notFounder }, 403);
+  const form = await c.req.formData().catch(() => null);
+  const id = challengePostId.parse(form?.get("id"));
+  const raw = form?.get("week");
+  const draft = weekDraftInput.parse(
+    typeof raw === "string" ? JSON.parse(raw) : {},
+  );
+  const photo = form?.get("photo");
+  try {
+    const scheduled = await c.get("services").publishing.schedule({
+      id,
+      draft,
+      photo:
+        photo instanceof File && photo.size > 0
+          ? {
+              bytes: new Uint8Array(await photo.arrayBuffer()),
+              type: photo.type,
+            }
+          : null,
+    });
+    return c.json(scheduled, 201);
+  } catch (error) {
+    const [message, status] = weekProblem(error);
+    return c.json({ error: message }, status);
+  }
+});
+app.get("/api/weeks/:weekId/photo", async (c) => {
+  const weekId = challengePostId.parse(c.req.param("weekId"));
+  try {
+    const blob = await c.get("services").publishing.photo(weekId);
+    return new Response(blob, {
+      headers: {
+        "Content-Type": blob.type || "image/jpeg",
+        "Content-Disposition": 'attachment; filename="recipe-photo"',
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Request-Id": c.get("requestId"),
+      },
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "NOT_FOUND" || message === "NOT_A_MEMBER")
+      return c.json({ error: "Not found." }, 404);
+    throw error;
+  }
+});
 app.post("/api/mcp", async (c) => {
-  const server = new McpServer({ name: "learner-base", version: "0.1.0" });
+  const server = new McpServer({ name: "chilli-app", version: appVersion });
   server.registerTool(
     "system_status",
     {
@@ -217,7 +383,7 @@ app.post("/api/mcp", async (c) => {
       content: [
         {
           type: "text",
-          text: JSON.stringify({ version: "0.1.0", authenticated: true }),
+          text: JSON.stringify({ version: appVersion, authenticated: true }),
         },
       ],
     }),

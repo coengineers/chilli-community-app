@@ -2,12 +2,21 @@ import { captureMode } from "../../lib/capture";
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, ImagePlus, Trash2 } from "lucide-react";
-import { api, auth, sessionEnded, signInAgain } from "../../lib/client";
+import {
+  api,
+  auth,
+  noteDemoRefusal,
+  sessionEnded,
+  shownDate,
+  signInAgain,
+} from "../../lib/client";
 import { Notice } from "../../ui/primitives";
+import { isDemoRefusal, demoRefusalMessage } from "../../lib/refusals";
 import {
   challengeMessages,
   maxCaptionLength,
   type ChallengePost,
+  type ChallengeReply,
 } from "../../../../../packages/contracts/src";
 import { preparePhoto, PhotoProblem } from "./photo";
 export function useWeekPosts(weekId: string) {
@@ -24,7 +33,7 @@ export function postedWhen(createdAt: string, now = Date.now()): string {
     return minutes + (minutes === 1 ? " minute" : " minutes") + " ago";
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return hours + (hours === 1 ? " hour" : " hours") + " ago";
-  return new Date(createdAt).toLocaleDateString("en-GB", {
+  return shownDate(createdAt).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
   });
@@ -177,11 +186,13 @@ function PostForm({
     body.set("caption", caption);
     body.set("photo", new File([photo], "photo.jpg", { type: "image/jpeg" }));
     try {
-      const response = await fetch("/api/challenge/posts", {
-        method: "POST",
-        body,
-        headers: { Authorization: "Bearer " + (await token()) },
-      });
+      const response = noteDemoRefusal(
+        await fetch("/api/challenge/posts", {
+          method: "POST",
+          body,
+          headers: { Authorization: "Bearer " + (await token()) },
+        }),
+      );
       if (response.status === 401) return setEnded(true);
       if (!response.ok) {
         const payload = (await response.json().catch(() => null)) as {
@@ -298,7 +309,7 @@ function PostForm({
   );
 }
 /** A post's photo, fetched with the member's own sign-in: there is no public link to it. */
-function PostPhoto({ post }: { post: ChallengePost }) {
+export function PostPhoto({ post }: { post: ChallengePost }) {
   const photo = useQuery({
     queryKey: ["challengePhoto", post.id],
     staleTime: Infinity,
@@ -341,12 +352,23 @@ function PostPhoto({ post }: { post: ChallengePost }) {
     );
   return <img className="post-photo" src={url} alt={alt} />;
 }
-function PostCard({ post }: { post: ChallengePost }) {
+/** A round badge with the person's first letter. Decorative: the name is always beside it. */
+export function Initial({ name }: { name: string }) {
+  return (
+    <span className="initial" aria-hidden="true">
+      {name.trim().charAt(0).toUpperCase()}
+    </span>
+  );
+}
+export function PostCard({ post }: { post: ChallengePost }) {
   return (
     <li className="post-card" aria-label={"Post by " + post.author}>
       <div className="post-head">
-        <strong>{post.author}</strong>
-        <span>{postedWhen(post.createdAt)}</span>
+        <Initial name={post.author} />
+        <span className="post-who">
+          <strong>{post.author}</strong>
+          <span>{postedWhen(post.createdAt)}</span>
+        </span>
       </div>
       <PostPhoto post={post} />
       {post.caption && <p className="post-caption">{post.caption}</p>}
@@ -357,7 +379,35 @@ function PostCard({ post }: { post: ChallengePost }) {
           <ChilliButton post={post} />
         )}
       </div>
+      {post.replies.length > 0 && <Replies replies={post.replies} />}
     </li>
+  );
+}
+function Replies({ replies }: { replies: ChallengeReply[] }) {
+  return (
+    <ul
+      className="reply-list"
+      aria-label={
+        replies.length === 1 ? "1 reply" : replies.length + " replies"
+      }
+    >
+      {replies.map((reply) => (
+        <li
+          key={reply.id}
+          className={reply.isFounder ? "reply founder" : "reply"}
+        >
+          <Initial name={reply.author} />
+          <div>
+            <p className="reply-head">
+              <strong>{reply.author}</strong>
+              {reply.isFounder && <span className="founder-tag">Founder</span>}
+              <span>{postedWhen(reply.createdAt)}</span>
+            </p>
+            <p className="reply-body">{reply.body}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 /** The chilli, drawn from Chilli's own pod mark. */
@@ -381,6 +431,7 @@ function ChilliButton({ post }: { post: ChallengePost }) {
   const [saving, setSaving] = useState<boolean | null>(null);
   const [failed, setFailed] = useState<boolean | null>(null);
   const [ended, setEnded] = useState(false);
+  const [refused, setRefused] = useState(false);
   const given = saving ?? post.gaveChilli;
   const count =
     saving === null
@@ -390,6 +441,7 @@ function ChilliButton({ post }: { post: ChallengePost }) {
     setSaving(give);
     setFailed(null);
     setEnded(false);
+    setRefused(false);
     try {
       const result = await api.chilli.mutate({ postId: post.id, give });
       qc.setQueriesData<{ member: boolean; posts: ChallengePost[] }>(
@@ -409,7 +461,8 @@ function ChilliButton({ post }: { post: ChallengePost }) {
           },
       );
     } catch (error) {
-      if (sessionEnded(error)) setEnded(true);
+      if (isDemoRefusal(error)) setRefused(true);
+      else if (sessionEnded(error)) setEnded(true);
       else setFailed(give);
     } finally {
       setSaving(null);
@@ -437,6 +490,7 @@ function ChilliButton({ post }: { post: ChallengePost }) {
         </p>
       </div>
       {ended && <SessionEndedNotice />}
+      {refused && <Notice>{demoRefusalMessage}</Notice>}
       {failed !== null && (
         <Notice error>
           That chilli didn’t save. Try again.{" "}
@@ -459,6 +513,7 @@ function RemoveOwnPost({ post }: { post: ChallengePost }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [refused, setRefused] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -478,13 +533,15 @@ function RemoveOwnPost({ post }: { post: ChallengePost }) {
     setBusy(true);
     setFailed(false);
     setEnded(false);
+    setRefused(false);
     try {
       await api.removePost.mutate({ postId: post.id });
       setAsking(false);
       await qc.invalidateQueries({ queryKey: ["weekPosts"] });
     } catch (error) {
       setAsking(false);
-      if (sessionEnded(error)) setEnded(true);
+      if (isDemoRefusal(error)) setRefused(true);
+      else if (sessionEnded(error)) setEnded(true);
       else setFailed(true);
     } finally {
       setBusy(false);
@@ -507,6 +564,7 @@ function RemoveOwnPost({ post }: { post: ChallengePost }) {
         </button>
       </div>
       {ended && <SessionEndedNotice />}
+      {refused && <Notice>{demoRefusalMessage}</Notice>}
       {failed && (
         <Notice error>
           Your post wasn’t removed. Try again.{" "}

@@ -1,0 +1,602 @@
+{
+  "weeks": [
+    {
+      "number": 0,
+      "title": "Week 0",
+      "recipe": {
+        "title": "Noodles with chilli oil",
+        "intro": "A ten-minute bowl to start with. Shop-bought chilli oil is fine this week.",
+        "photo": {
+          "src": "/photos/noodles.jpg",
+          "alt": "A white plate of egg noodles with red chilli oil and spring onions on a wooden kitchen table, chopsticks beside it.",
+          "illustrative": false
+        },
+        "time": "10 minutes",
+        "makes": "1 bowl",
+        "ingredients": [
+          "1 nest of dried noodles",
+          "1 tablespoon of chilli oil",
+          "1 teaspoon of soy sauce",
+          "1 spring onion"
+        ],
+        "method": [
+          "Cook the noodles as the packet says, then drain them.",
+          "Toss them with the chilli oil and the soy sauce.",
+          "Slice the spring onion and scatter it on top."
+        ],
+        "notes": []
+      },
+      "video": {
+        "title": "Welcome to Chilli Community",
+        "length": "30 seconds",
+        "poster": "/photos/windowsill-row.jpg",
+        "sources": [
+          {
+            "src": "/weeks/practice-video.mp4",
+            "type": "video/mp4"
+          },
+          {
+            "src": "/weeks/practice-video.webm",
+            "type": "video/webm"
+          }
+        ],
+        "captions": "/weeks/practice-video.vtt",
+        "practice": true
+      },
+      "post": {
+        "title": "Where are you starting from?",
+        "job": "Tell the group where your chilli is starting from: a seed, a plant kept over winter, or a bought plant.",
+        "from": "Priya, Chilli Community"
+      }
+    },
+    {
+      "number": 1,
+      "title": "Week 1",
+      "recipe": {
+        "title": "Simple chilli oil",
+        "intro": "Made with shop chillies this week, and with your own later. One small jar.",
+        "photo": {
+          "src": "/photos/oil-jar.jpg",
+          "alt": "A jam jar of homemade chilli oil with dark red flakes and a few whole chillies, on a kitchen worktop beside a tea towel.",
+          "illustrative": false
+        },
+        "time": "25 minutes",
+        "makes": "1 small jar",
+        "ingredients": [
+          "4 to 6 fresh red chillies",
+          "3 cloves of garlic",
+          "200 ml sunflower or vegetable oil",
+          "1 teaspoon salt",
+          "1 teaspoon sugar (optional)",
+          "A clean jam jar with a lid"
+        ],
+        "method": [
+          "Slice the chillies thinly. Leave the seeds in for more heat, or scrape them out for less. Wash your hands afterwards and keep them away from your eyes.",
+          "Peel the garlic and slice it as thinly as you can.",
+          "Put the oil, chillies and garlic in a small pan while it is cold, then set it on a low heat.",
+          "Let it bubble gently for 8 to 10 minutes, stirring now and then. Small bubbles, not a fry.",
+          "Take it off the heat when the garlic is pale gold. If the garlic goes brown, the oil turns bitter.",
+          "Stir in the salt and sugar and leave it to cool in the pan.",
+          "Spoon it into the jar. Keep it in the fridge and use it within four days."
+        ],
+        "notes": [
+          {
+            "heading": "Eat it with",
+            "text": "Noodles, fried eggs, cheese on toast, soup, or anything that needs waking up."
+          },
+          {
+            "heading": "If it goes wrong",
+            "text": "Dark and bitter means the oil got too hot. Start again with the heat lower."
+          }
+        ]
+      },
+      "video": {
+        "title": "Making simple chilli oil",
+        "length": "30 seconds",
+        "poster": "/photos/hot-oil.jpg",
+        "sources": [
+          {
+            "src": "/weeks/practice-video.mp4",
+            "type": "video/mp4"
+          },
+          {
+            "src": "/weeks/practice-video.webm",
+            "type": "video/webm"
+          }
+        ],
+        "captions": "/weeks/practice-video.vtt",
+        "practice": true
+      },
+      "post": {
+        "title": "Show your windowsill",
+        "job": "This week's job: find the brightest windowsill you've got and clear a space for a pot. Then post a photo of it, or of your jar of chilli oil. Say which way it faces if you know.",
+        "from": "Priya, Chilli Community"
+      }
+    },
+    {
+      "number": 2,
+      "title": "Week 2",
+      "recipe": {
+        "title": "Chilli eggs on toast",
+        "intro": "Ten minutes, one pan and a spoon of last week's chilli oil. The best breakfast you will make all month.",
+        "photo": {
+          "src": "/photos/toast.jpg",
+          "alt": "A fried egg on toast topped with a spoonful of dark chilli crisp on a plain plate, next to a blue and white mug.",
+          "illustrative": false
+        },
+        "time": "10 minutes",
+        "makes": "1 plate",
+        "ingredients": [
+          "2 slices of bread",
+          "2 eggs",
+          "1 tablespoon of butter or oil",
+          "1 teaspoon of your chilli oil",
+          "A pinch of salt"
+        ],
+        "method": [
+          "Toast the bread and put it on a plate.",
+          "Melt the butter in a small pan over a medium heat.",
+          "Crack in the eggs and fry them until the whites are set and the edges are lacy.",
+          "Lift them onto the toast, add a pinch of salt and spoon the chilli oil over the yolks."
+        ],
+        "notes": [
+          {
+            "heading": "Eat it with",
+            "text": "A mug of tea and the window open, if you have a plant to look at."
+          },
+          {
+            "heading": "If it goes wrong",
+            "text": "Too hot? A little butter on the toast first takes the edge off."
+          }
+        ]
+      },
+      "video": {
+        "title": "How to chop a chilli without regret",
+        "length": "40 seconds",
+        "poster": "/photos/chopping.jpg",
+        "sources": [
+          {
+            "src": "/weeks/practice-video.mp4",
+            "type": "video/mp4"
+          },
+          {
+            "src": "/weeks/practice-video.webm",
+            "type": "video/webm"
+          }
+        ],
+        "captions": "/weeks/practice-video.vtt",
+        "practice": true
+      },
+      "post": {
+        "title": "Pot them on",
+        "job": "Your seedlings have outgrown their tray. Move one into a pot about 10 cm across, firm the compost gently and water it once. Post a photo of the move, mess included.",
+        "from": "Priya, Chilli Community"
+      }
+    },
+    {
+      "number": 3,
+      "title": "Week 3",
+      "recipe": {
+        "title": "Sunday red curry",
+        "intro": "One pot, forty minutes and as much heat as you like. It is better the next day, so make extra.",
+        "photo": {
+          "src": "/photos/curry.jpg",
+          "alt": "A black pot of red chickpea curry simmering on a gas hob, with a bowl of rice and a dish of sliced chillies beside it.",
+          "illustrative": false
+        },
+        "time": "35 minutes",
+        "makes": "2 bowls",
+        "ingredients": [
+          "1 onion",
+          "2 cloves of garlic",
+          "1 tin of chopped tomatoes",
+          "1 tin of chickpeas",
+          "1 teaspoon of ground cumin",
+          "1 or 2 fresh red chillies",
+          "A handful of spinach",
+          "Rice, to serve"
+        ],
+        "method": [
+          "Chop the onion and fry it gently in a little oil until soft.",
+          "Add the garlic, the sliced chillies and the cumin and stir for a minute.",
+          "Tip in the tomatoes and the drained chickpeas, with half a tin of water.",
+          "Simmer for 20 minutes, stirring now and then, until thick.",
+          "Stir in the spinach until it wilts and serve over rice."
+        ],
+        "notes": [
+          {
+            "heading": "Eat it with",
+            "text": "Rice, flatbread or a baked potato."
+          },
+          {
+            "heading": "If it goes wrong",
+            "text": "Too thin? Simmer it with the lid off for five more minutes."
+          }
+        ]
+      },
+      "video": {
+        "title": "Frying chillies and garlic first",
+        "length": "35 seconds",
+        "poster": "/photos/pan.jpg",
+        "sources": [
+          {
+            "src": "/weeks/practice-video.mp4",
+            "type": "video/mp4"
+          },
+          {
+            "src": "/weeks/practice-video.webm",
+            "type": "video/webm"
+          }
+        ],
+        "captions": "/weeks/practice-video.vtt",
+        "practice": true
+      },
+      "post": {
+        "title": "Start a plant notebook",
+        "job": "Write down the date, which way your windowsill faces and one thing you noticed about your plant. Three lines is plenty. Post a photo of the page; messy handwriting is welcome.",
+        "from": "Priya, Chilli Community"
+      }
+    },
+    {
+      "number": 4,
+      "title": "Week 4",
+      "recipe": {
+        "title": "Chilli honey flatbread",
+        "intro": "A quick flatbread pizza with a little heat and a little sweet. Twenty minutes, and the oven does the work.",
+        "photo": {
+          "src": "/photos/flatbread.jpg",
+          "alt": "A flatbread pizza on a baking tray with melted cheese, tomato and torn basil, drizzled with chilli honey, fresh from the oven.",
+          "illustrative": false
+        },
+        "time": "20 minutes",
+        "makes": "2 flatbreads",
+        "ingredients": [
+          "2 ready-made flatbreads",
+          "100 g mozzarella, torn",
+          "2 tablespoons of tomato passata",
+          "1 small fresh red chilli, sliced thinly",
+          "1 tablespoon of honey",
+          "A few basil leaves"
+        ],
+        "method": [
+          "Heat the oven to 220 C (200 C fan) and put the flatbreads on a baking tray.",
+          "Spread the passata over each one and scatter on the mozzarella.",
+          "Bake for 8 to 10 minutes, until the edges are golden and the cheese is bubbling.",
+          "Warm the honey in a cup for ten seconds, stir in the sliced chilli and drizzle it over.",
+          "Add the basil and eat while hot."
+        ],
+        "notes": [
+          {
+            "heading": "Eat it with",
+            "text": "A green salad and a cold drink."
+          },
+          {
+            "heading": "If it is too hot",
+            "text": "Scrape the seeds out of the chilli before you slice it, or use half."
+          }
+        ]
+      },
+      "video": {
+        "title": "Picking your first chillies",
+        "length": "35 seconds",
+        "poster": "/photos/harvest.jpg",
+        "sources": [
+          {
+            "src": "/weeks/practice-video.mp4",
+            "type": "video/mp4"
+          },
+          {
+            "src": "/weeks/practice-video.webm",
+            "type": "video/webm"
+          }
+        ],
+        "captions": "/weeks/practice-video.vtt",
+        "practice": true
+      },
+      "post": {
+        "title": "Show the newest thing on your plant",
+        "job": "Take a photo of the newest thing on your plant: a new leaf, a flower or a first chilli. Tell us roughly how old the plant is.",
+        "from": "Priya, Chilli Community"
+      }
+    }
+  ],
+  "startPages": [
+    {
+      "slug": "starter-list",
+      "position": 1,
+      "title": "The windowsill starter list",
+      "summary": "What to have before you start, and which chilli to grow",
+      "intro": "What to have before you start. None of it is a propagator or a grow light.",
+      "photo": {
+        "src": "/photos/compost.jpg",
+        "alt": "A bag of compost, a stack of terracotta pots and a small trowel on a patio table in a small back garden."
+      },
+      "sections": [
+        {
+          "heading": "What to have",
+          "items": [
+            "A pot about 15 cm across, with holes in the bottom",
+            "A saucer or tray for it to sit on",
+            "A small bag of peat-free multi-purpose compost",
+            "A cane and some soft string, for later",
+            "Your brightest windowsill"
+          ]
+        },
+        {
+          "heading": "The right spot",
+          "text": [
+            "The brightest window you have. South or west facing is best, but east works.",
+            "Not right above a radiator that's on all day, and not touching the cold glass on frosty nights."
+          ]
+        },
+        {
+          "heading": "Which chilli to grow for cooking",
+          "items": [
+            "Apache: small and bushy, happy in a pot, medium heat",
+            "Jalapeño: the one most recipes use; give it a bigger pot",
+            "Cayenne: long thin pods that dry well for the cupboard"
+          ]
+        },
+        {
+          "heading": "What not to buy yet",
+          "text": [
+            "A kit, a heated propagator or a grow light. Start with the pot and the spot."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "rescue-card",
+      "position": 2,
+      "title": "The rescue card",
+      "summary": "What your plant is telling you, and what to try",
+      "intro": "What your plant is telling you, and the one thing to try this week.",
+      "photo": {
+        "src": "/photos/flowering.jpg",
+        "alt": "A chilli plant in a terracotta pot on a windowsill, covered in small white flowers and a few buds."
+      },
+      "sections": [
+        {
+          "heading": "Flowers dropping off",
+          "text": [
+            "Usually too cold at night, too dry, or not pollinated indoors. Try this week: tap each open flower gently with a finger or a small paintbrush every other day."
+          ]
+        },
+        {
+          "heading": "Yellow leaves",
+          "text": [
+            "Most often too much water. Try this week: let the top of the compost dry out before you water again."
+          ]
+        },
+        {
+          "heading": "Soggy compost",
+          "text": [
+            "Try this week: tip out the water in the saucer half an hour after watering. Never leave the pot standing in water."
+          ]
+        },
+        {
+          "heading": "Aphids (tiny green or black bugs)",
+          "text": [
+            "Try this week: wipe them off with a damp cloth, and check under the leaves every few days."
+          ]
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "key": "dev",
+      "email": "sample-17@example.test",
+      "name": "Dev P."
+    },
+    {
+      "key": "aisha",
+      "email": "sample-19@example.test",
+      "name": "Aisha K."
+    }
+  ],
+  "posts": [
+    {
+      "week": 1,
+      "by": "tom",
+      "photo": "tom-windowsill",
+      "hours": 30,
+      "caption": "That’s him, on the bathroom windowsill. Still no flowers. Can everyone see this, or just the club?",
+      "chillies": ["nadia", "megan", "jo", "dev"],
+      "replies": [
+        {
+          "by": "priya",
+          "body": "That is a good sill, Tom. Keep the pot off the cold glass on frosty nights and you are set.",
+          "minutes": 180
+        },
+        {
+          "by": "tom",
+          "body": "East facing, so it gets the morning sun until about eleven.",
+          "minutes": 260
+        }
+      ]
+    },
+    {
+      "week": 1,
+      "by": "nadia",
+      "photo": "propagator",
+      "hours": 55,
+      "caption": "Sown on Sunday, with the lid on and the radiator shelf for warmth. Nothing yet and I keep lifting the lid to look.",
+      "chillies": ["tom", "jo", "aisha"],
+      "replies": [
+        {
+          "by": "jo",
+          "body": "Resist the lid, Nadia. Mine took eleven days.",
+          "minutes": 90
+        },
+        {
+          "by": "priya",
+          "body": "Nine to fourteen days is normal. Leaving the lid on keeps the warmth in.",
+          "minutes": 150
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "by": "nadia",
+      "photo": "seedlings",
+      "hours": 28,
+      "caption": "They came up! Eleven out of twelve, and one is still wearing its seed case like a hat.",
+      "chillies": ["tom", "megan", "jo", "aisha", "dev"],
+      "replies": [
+        {
+          "by": "megan",
+          "body": "The one in the hat is my favourite.",
+          "minutes": 45
+        },
+        {
+          "by": "priya",
+          "body": "Eleven out of twelve is a very good start. Bright but not on a radiator from here on.",
+          "minutes": 100
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "by": "jo",
+      "photo": "young-plants",
+      "hours": 52,
+      "caption": "Repotted the biggest one. Compost on the table, the floor and my sleeve. Worth it.",
+      "chillies": ["nadia", "tom", "aisha"],
+      "replies": [
+        {
+          "by": "priya",
+          "body": "Gently firm it in, water once and then leave it alone for a few days.",
+          "minutes": 120
+        },
+        {
+          "by": "jo",
+          "body": "Roots were circling the bottom of the old pot. Did exactly as you said.",
+          "minutes": 200
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "by": "tom",
+      "photo": "young-plants",
+      "hours": 80,
+      "caption": "Three sizes, three pots. The orange pot is the odd one out but the plant inside is the tallest.",
+      "chillies": ["nadia", "megan"],
+      "replies": [
+        {
+          "by": "priya",
+          "body": "Three pots is a clever plan. You will find out which spot suits them best.",
+          "minutes": 75
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "by": "megan",
+      "photo": "notebook",
+      "hours": 34,
+      "caption": "Plant notebook started. My handwriting is a crime scene but the dates are right.",
+      "chillies": ["nadia", "tom", "jo", "dev"],
+      "replies": [
+        {
+          "by": "priya",
+          "body": "Dates are all that matter, Megan. In a month you will be glad of them.",
+          "minutes": 60
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "by": "aisha",
+      "photo": "ferment",
+      "hours": 62,
+      "caption": "Ferment day four and it is bubbling away. The whole kitchen smells fruity.",
+      "chillies": ["jo", "megan", "dev"],
+      "replies": [
+        {
+          "by": "tom",
+          "body": "How much salt did you use?",
+          "minutes": 50
+        },
+        {
+          "by": "aisha",
+          "body": "Two per cent of the weight of the chillies. I weighed it twice.",
+          "minutes": 110
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "by": "nadia",
+      "photo": "fruiting",
+      "hours": 3,
+      "caption": "First chillies ripening on the plant I kept over winter. Orange today, red by the weekend, I hope.",
+      "chillies": ["tom", "megan", "jo", "dev", "aisha"],
+      "replies": [
+        {
+          "by": "priya",
+          "body": "Beautiful, Nadia. Wait for the full colour: more heat and more flavour.",
+          "minutes": 40
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "by": "tom",
+      "photo": "flowering",
+      "hours": 8,
+      "caption": "Flowers! I did the finger tap from the video. Feels silly but it might be working.",
+      "chillies": ["nadia", "megan", "aisha"],
+      "replies": [
+        {
+          "by": "priya",
+          "body": "It is not silly, it works. Every other day is plenty.",
+          "minutes": 35
+        },
+        {
+          "by": "megan",
+          "body": "Doing mine tonight.",
+          "minutes": 70
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "by": "dev",
+      "photo": "drying",
+      "hours": 14,
+      "caption": "Strung up last year's crop in the kitchen window. The sunset this evening was a bonus.",
+      "chillies": ["nadia", "tom", "jo", "megan"],
+      "replies": [
+        {
+          "by": "priya",
+          "body": "The best use of a window. Keep them out of the damp so they dry rather than go mouldy.",
+          "minutes": 30
+        }
+      ]
+    }
+  ],
+  "ticks": [
+    {
+      "week": 0,
+      "things": ["recipe", "video", "post"]
+    },
+    {
+      "week": 1,
+      "things": ["recipe", "video", "post"]
+    },
+    {
+      "week": 2,
+      "things": ["recipe", "video"]
+    },
+    {
+      "week": 3,
+      "things": ["recipe", "video", "post"]
+    },
+    {
+      "week": 4,
+      "things": ["recipe", "video"]
+    }
+  ]
+}

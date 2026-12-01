@@ -20,9 +20,11 @@ test("a failed save keeps the entry and recovers on retry", async ({
   await page.getByLabel("Password", { exact: true }).fill(fixture.password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "A strong foundation.", exact: false }),
+    page.getByRole("heading", {
+      name: "This week’s recipe, video and job, in one place.",
+    }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Set up your account" }).click();
+  await page.getByRole("link", { name: "Add your name" }).click();
   await expect(page.getByLabel("Your name")).toBeEnabled();
   await page.getByLabel("Your name").fill("Alex Recovery");
   await page.route("**/api/trpc/saveProfile**", (route) =>

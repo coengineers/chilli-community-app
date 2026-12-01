@@ -1,10 +1,9 @@
-import { brand } from "../../brand";
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import {
   Plus,
-  Folder,
+  BookOpen,
   FileText,
   Download,
   Trash2,
@@ -15,8 +14,38 @@ import {
   maxFileBytes,
   mimeTypes,
 } from "../../../../../packages/contracts/src";
-import { privateRequest } from "../../lib/client";
+import { privateRequest, shownDate } from "../../lib/client";
+import { isDemoRefusal, demoRefusalMessage } from "../../lib/refusals";
 import { Notice, PageHeading } from "../../ui/primitives";
+function ideaTitle(name: string) {
+  const bare = name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ");
+  return bare.charAt(0).toUpperCase() + bare.slice(1);
+}
+function IdeaPicture({ name, type }: { name: string; type: string }) {
+  const isImage = /\.(png|jpe?g|webp)$/i.test(name);
+  const picture = useQuery({
+    queryKey: ["files", "picture", name],
+    enabled: isImage,
+    staleTime: Infinity,
+    queryFn: async () =>
+      (await privateRequest("/files/" + encodeURIComponent(name))).blob(),
+  });
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (!picture.data) return;
+    const next = URL.createObjectURL(picture.data);
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [picture.data]);
+  if (isImage && url)
+    return <img src={url} alt={ideaTitle(name)} loading="lazy" />;
+  return (
+    <div className="idea-picture-empty" role={isImage ? "status" : undefined}>
+      <FileText size={30} />
+      <span>{isImage ? "Loading the photo…" : type}</span>
+    </div>
+  );
+}
 export function Files() {
   const qc = useQueryClient();
   const files = useQuery({
@@ -41,7 +70,9 @@ export function Files() {
     setError("");
     setMessage("");
     if (file.size > maxFileBytes || !mimeTypes.includes(file.type)) {
-      setError("Choose a PNG, JPG, WebP, PDF or text file under 2 MB.");
+      setError(
+        "Choose a photo, a screenshot, a PDF or a text note under 2 MB.",
+      );
       return;
     }
     setBusy(true);
@@ -52,7 +83,7 @@ export function Files() {
         headers: { "Content-Type": file.type },
       });
       await qc.invalidateQueries({ queryKey: ["files"] });
-      setMessage("Your file has been saved privately.");
+      setMessage("Saved to your recipe ideas.");
     } catch (error) {
       setError(
         error instanceof Error ? error.message : "Upload failed. Try again.",
@@ -73,7 +104,7 @@ export function Files() {
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
-      setError("We could not download that file. Try again.");
+      setError("We could not download that recipe idea. Try again.");
     }
   }
   async function remove(name: string) {
@@ -84,31 +115,40 @@ export function Files() {
       });
       setRemoveName(null);
       await qc.invalidateQueries({ queryKey: ["files"] });
-      setMessage("Your file was removed. This cannot be undone.");
-    } catch {
-      setError("We could not remove that file. Try again.");
+      setMessage("That recipe idea was removed. This cannot be undone.");
+    } catch (error) {
+      setRemoveName(null);
+      setError(
+        isDemoRefusal(error)
+          ? demoRefusalMessage
+          : "We could not remove that recipe idea. Try again.",
+      );
     } finally {
       setBusy(false);
     }
   }
   return (
     <>
-      <PageHeading eyebrow={brand.filesEyebrow} title={brand.filesHeading}>
-        {brand.filesDescription}
+      <PageHeading
+        eyebrow="MY RECIPE IDEAS"
+        title="Recipes to try with your chillies."
+      >
+        Keep the recipes you want to try with your chillies: a photo of a page,
+        a screenshot or a note.
       </PageHeading>
       <section className="panel files-panel">
         <div className="files-toolbar">
           <h2>
-            Your files <span className="count">{files.data?.length ?? 0}</span>
+            Your ideas <span className="count">{files.data?.length ?? 0}</span>
           </h2>
           <label
             className={"primary upload-button " + (busy ? "disabled" : "")}
           >
             <Plus size={17} />
-            {busy ? "Saving…" : "Add a file"}
+            {busy ? "Saving…" : "Add an idea"}
             <input
               type="file"
-              aria-label="Add a file"
+              aria-label="Add a recipe idea"
               accept=".png,.jpg,.jpeg,.webp,.pdf,.txt"
               disabled={busy}
               onChange={(event) => {
@@ -122,10 +162,10 @@ export function Files() {
         {error && <Notice error>{error}</Notice>}
         {message && <Notice>{message}</Notice>}
         {files.isPending ? (
-          <p role="status">Loading your files…</p>
+          <p role="status">Loading your recipe ideas…</p>
         ) : files.isError ? (
           <Notice error>
-            We cannot load your files right now.{" "}
+            We cannot load your recipe ideas right now.{" "}
             <button
               className="text-button"
               onClick={() => void files.refetch()}
@@ -136,46 +176,51 @@ export function Files() {
         ) : files.data.length === 0 ? (
           <div className="empty-state">
             <span className="empty-icon">
-              <Folder size={36} />
+              <BookOpen size={36} />
             </span>
-            <h3>{brand.filesEmptyHeading}</h3>
+            <h3>No recipe ideas yet.</h3>
             <p>
-              Add your first document or image.
+              Add the first recipe you want to try with your chillies.
               <br />
-              Only you can see the files you keep here.
+              Only you can see the ideas you keep here.
             </p>
             <span className="field-hint">
-              PNG, JPG, WebP, PDF or text · up to 2 MB each
+              Photo, screenshot, PDF or text note · up to 2 MB each
             </span>
           </div>
         ) : (
-          <ul className="file-list">
+          <ul className="idea-grid">
             {files.data.map((file) => (
-              <li key={file.name}>
-                <span className="file-icon">
-                  <FileText size={23} />
-                </span>
-                <div className="file-description">
-                  <strong>{file.name}</strong>
-                  <small>
-                    {Math.max(1, Math.ceil(file.size / 1024))} KB ·{" "}
-                    {new Date(file.createdAt).toLocaleDateString("en-GB")}
-                  </small>
+              <li key={file.name} className="idea-card">
+                <div className="idea-picture">
+                  <IdeaPicture name={file.name} type="Note" />
                 </div>
-                <button
-                  className="icon-button"
-                  aria-label={"Download " + file.name}
-                  onClick={() => void download(file.name)}
-                >
-                  <Download size={19} />
-                </button>
-                <button
-                  className="icon-button"
-                  aria-label={"Remove " + file.name}
-                  onClick={() => setRemoveName(file.name)}
-                >
-                  <Trash2 size={18} />
-                </button>
+                <div className="idea-body">
+                  <strong>{ideaTitle(file.name)}</strong>
+                  <small>
+                    Saved{" "}
+                    {shownDate(file.createdAt).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "long",
+                    })}
+                  </small>
+                  <div className="idea-actions">
+                    <button
+                      className="icon-button"
+                      aria-label={"Download " + ideaTitle(file.name)}
+                      onClick={() => void download(file.name)}
+                    >
+                      <Download size={19} />
+                    </button>
+                    <button
+                      className="icon-button"
+                      aria-label={"Remove " + ideaTitle(file.name)}
+                      onClick={() => setRemoveName(file.name)}
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  </div>
+                </div>
               </li>
             ))}
           </ul>
@@ -183,7 +228,7 @@ export function Files() {
       </section>
       <p className="under-panel">
         <ShieldCheck size={16} />
-        Private to your account. Up to 100 files shown, newest first.
+        Private to you. Up to 100 ideas shown, newest first.
       </p>
       {removeName && (
         <dialog
@@ -210,10 +255,10 @@ export function Files() {
             }
           }}
         >
-          <h2 id="remove-title">Remove this file?</h2>
+          <h2 id="remove-title">Remove this recipe idea?</h2>
           <p>
-            “{removeName}” will be permanently removed. Keep a copy first if you
-            need it.
+            “{ideaTitle(removeName)}” will be permanently removed. Keep a copy
+            first if you need it.
           </p>
           <div className="modal-actions">
             <button
@@ -221,14 +266,14 @@ export function Files() {
               className="secondary"
               onClick={() => setRemoveName(null)}
             >
-              Keep file
+              Keep it
             </button>
             <button
               disabled={busy}
               className="danger"
               onClick={() => void remove(removeName)}
             >
-              Remove file
+              Remove idea
             </button>
           </div>
         </dialog>

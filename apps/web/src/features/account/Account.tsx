@@ -2,7 +2,8 @@ import { captureMode } from "../../lib/capture";
 import { useState, useContext, type FormEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check } from "lucide-react";
-import { auth, api } from "../../lib/client";
+import { auth, api, config } from "../../lib/client";
+import { isDemoRefusal, demoRefusalMessage } from "../../lib/refusals";
 import { SessionContext } from "../../lib/session";
 import { Notice } from "../../ui/primitives";
 export function Account() {
@@ -97,15 +98,16 @@ export function Account() {
               )}
               {mutation.isError && (
                 <Notice error>
-                  We could not save your changes. Your entry is still here.
-                  Please try again.
+                  {isDemoRefusal(mutation.error)
+                    ? demoRefusalMessage
+                    : "We could not save your changes. Your entry is still here. Please try again."}
                 </Notice>
               )}
             </form>
           )}
         </section>
       </div>
-      {!captureMode && (
+      {config.local && !captureMode && (
         <section className="panel password-panel">
           <h2>Change your password</h2>
           <p>After following a recovery link, set your new password here.</p>

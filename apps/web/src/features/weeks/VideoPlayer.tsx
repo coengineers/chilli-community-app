@@ -5,9 +5,24 @@ import { Notice } from "../../ui/primitives";
 import type { Week } from "../../../../../packages/contracts/src";
 export function VideoPlayer({ video }: { video: Week["video"] }) {
   const element = useRef<HTMLVideoElement>(null);
+  const captionsPath =
+    captureMode && video.captions === "/weeks/practice-video.vtt"
+      ? "/weeks/practice-video-capture.vtt"
+      : (video.captions ?? "");
+
   const [captionsOn, setCaptionsOn] = useState(false);
   const [broken, setBroken] = useState(false);
   const last = video.sources.length - 1;
+  // Captions the founder added as text are given to the player as a file made on this device.
+  const [captionsUrl, setCaptionsUrl] = useState(captionsPath);
+  useEffect(() => {
+    if (!video.captionsText) return setCaptionsUrl(captionsPath);
+    const url = URL.createObjectURL(
+      new Blob([video.captionsText], { type: "text/vtt" }),
+    );
+    setCaptionsUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [captionsPath, video.captionsText]);
   useEffect(() => {
     const track = element.current?.textTracks[0];
     if (!track) return;
@@ -16,7 +31,7 @@ export function VideoPlayer({ video }: { video: Week["video"] }) {
     element.current?.textTracks.addEventListener("change", sync);
     return () =>
       element.current?.textTracks.removeEventListener("change", sync);
-  }, [captionsOn]);
+  }, [captionsOn, captionsUrl]);
   return (
     <>
       <div className="video-frame">
@@ -38,16 +53,15 @@ export function VideoPlayer({ video }: { video: Week["video"] }) {
               onError={index === last ? () => setBroken(true) : undefined}
             />
           ))}
-          <track
-            kind="captions"
-            src={
-              captureMode && video.captions === "/weeks/practice-video.vtt"
-                ? "/weeks/practice-video-capture.vtt"
-                : video.captions
-            }
-            srcLang="en"
-            label="English"
-          />
+          {captionsUrl && (
+            <track
+              key={captionsUrl}
+              kind="captions"
+              src={captionsUrl}
+              srcLang="en"
+              label="English"
+            />
+          )}
         </video>
       </div>
       {broken && (

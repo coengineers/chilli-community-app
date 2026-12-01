@@ -55,7 +55,43 @@ CoEngineers made these practice assets for Chilli. The MP4 and WebM files are tw
 
 These photos come from the CoEngineers collection for Chilli.
 
+- [chopping.jpg](../apps/web/public/photos/chopping.jpg)
+- [compost.jpg](../apps/web/public/photos/compost.jpg)
+- [curry.jpg](../apps/web/public/photos/curry.jpg)
+- [drying.jpg](../apps/web/public/photos/drying.jpg)
+- [ferment.jpg](../apps/web/public/photos/ferment.jpg)
+- [flatbread.jpg](../apps/web/public/photos/flatbread.jpg)
+- [flowering.jpg](../apps/web/public/photos/flowering.jpg)
+- [fruiting.jpg](../apps/web/public/photos/fruiting.jpg)
+- [harvest.jpg](../apps/web/public/photos/harvest.jpg)
+- [hot-oil.jpg](../apps/web/public/photos/hot-oil.jpg)
+- [noodles.jpg](../apps/web/public/photos/noodles.jpg)
+- [notebook.jpg](../apps/web/public/photos/notebook.jpg)
+- [oil-jar.jpg](../apps/web/public/photos/oil-jar.jpg)
+- [pan.jpg](../apps/web/public/photos/pan.jpg)
+- [propagator.jpg](../apps/web/public/photos/propagator.jpg)
+- [seedlings.jpg](../apps/web/public/photos/seedlings.jpg)
+- [toast.jpg](../apps/web/public/photos/toast.jpg)
 - [tom-windowsill.jpg](../apps/web/public/photos/tom-windowsill.jpg)
+- [windowsill-row.jpg](../apps/web/public/photos/windowsill-row.jpg)
+- [young-plants.jpg](../apps/web/public/photos/young-plants.jpg)
+
+### Demo idea photos
+
+CoEngineers supplied these photos for Chilli’s demo ideas.
+
+- [Chilli lime fish tacos for Friday.jpg](../supabase/demo/ideas/Chilli%20lime%20fish%20tacos%20for%20Friday.jpg)
+- [Chilli oil noodles to try.jpg](../supabase/demo/ideas/Chilli%20oil%20noodles%20to%20try.jpg)
+- [Green chilli shakshuka for Sunday.jpg](../supabase/demo/ideas/Green%20chilli%20shakshuka%20for%20Sunday.jpg)
+- [Mum's chilli jam, from her notebook.jpg](../supabase/demo/ideas/Mum%27s%20chilli%20jam%2C%20from%20her%20notebook.jpg)
+- [Stuffed peppers from the cookbook, with a chilli.jpg](../supabase/demo/ideas/Stuffed%20peppers%20from%20the%20cookbook%2C%20with%20a%20chilli.jpg)
+
+### Test images
+
+These images were drawn by a script for the Chilli [challenge checks](../tests/fixtures/challenge/README.md).
+
+- [test-photo-chilli-oil.jpg](../tests/fixtures/challenge/test-photo-chilli-oil.jpg)
+- [test-photo-windowsill.jpg](../tests/fixtures/challenge/test-photo-windowsill.jpg)
 
 ## Dependencies
 

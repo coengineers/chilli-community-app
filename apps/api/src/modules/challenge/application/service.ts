@@ -47,6 +47,19 @@ export interface PhotoStore {
 export interface NameStore {
   namesFor(memberIds: string[]): Promise<Map<string, string>>;
 }
+/** Replies under posts the member may see, oldest first. Read only. */
+export interface ReplyStore {
+  forPosts(postIds: string[]): Promise<
+    {
+      id: string;
+      postId: string;
+      author: string;
+      isFounder: boolean;
+      body: string;
+      createdAt: string;
+    }[]
+  >;
+}
 export function challengeService(
   actorId: string,
   members: MemberStore,
@@ -54,6 +67,7 @@ export function challengeService(
   names: NameStore,
   photos: PhotoStore,
   chillies: ChilliStore,
+  replies: ReplyStore = { forPosts: async () => [] },
 ) {
   async function mustBeMember() {
     if (!(await members.isMember())) throw new Error("NOT_A_MEMBER");
@@ -135,10 +149,11 @@ export function challengeService(
       if (!(await members.isMember())) return { member: false, posts: [] };
       const list = newestFirst(await posts.listForWeek(weekId));
       const ids = list.map((p) => p.id);
-      const [named, counts, mine] = await Promise.all([
+      const [named, counts, mine, said] = await Promise.all([
         names.namesFor([...new Set(list.map((p) => p.authorId))]),
         chillies.counts(ids),
         chillies.mine(ids),
+        replies.forPosts(ids),
       ]);
       return {
         member: true,
@@ -150,6 +165,9 @@ export function challengeService(
           createdAt: post.createdAt,
           chillies: counts.get(post.id) ?? 0,
           gaveChilli: mine.has(post.id),
+          replies: said
+            .filter((r) => r.postId === post.id)
+            .map(({ postId: _postId, ...reply }) => reply),
         })),
       };
     },

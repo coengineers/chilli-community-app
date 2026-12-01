@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../../lib/client";
 import { WeekLabels, WeekView } from "./WeekView";
 import { LoadProblem } from "./problems";
+import { WeekHero } from "./WeekHero";
+import { WeekJump } from "./WeekJump";
 export function useThisWeek() {
   return useQuery({
     queryKey: ["thisWeek"],
@@ -20,12 +22,6 @@ export function ThisWeek({
   const week = query.data?.week;
   return (
     <>
-      {!section && (
-        <header className="page-heading">
-          <h1>This week</h1>
-          <p>Three things. Do them in any order.</p>
-        </header>
-      )}
       {query.isPending ? (
         <p role="status">Opening this week…</p>
       ) : query.isError ? (
@@ -36,11 +32,12 @@ export function ThisWeek({
         />
       ) : !week ? (
         <section className="panel week-empty">
-          <h2>The first week opens soon.</h2>
+          <h1>The first week opens soon.</h1>
           <p>Your recipe, video and job will be here.</p>
         </section>
       ) : (
         <>
+          <WeekLabels week={week} />
           {section && (
             <header className="page-heading">
               <h1>{sections[section][0]}</h1>
@@ -48,9 +45,12 @@ export function ThisWeek({
             </header>
           )}
           {!section && (
-            <>
-              <WeekLabels week={week} />
-            </>
+            <WeekHero
+              week={week}
+              level={1}
+              eyebrow={"This week · " + week.title}
+              action={<WeekJump />}
+            />
           )}
           <WeekView week={week} section={section} />
         </>

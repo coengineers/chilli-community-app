@@ -21,18 +21,28 @@ import { Notice } from "./primitives";
 import { Brand } from "./Brand";
 import { brand } from "../brand";
 import { RoughIcon } from "./RoughIcon";
-const nav = [
-  { to: "/", text: "Home", icon: Home },
-  { to: "/this-week", text: "This week", icon: Home },
-  { to: "/recipes", text: "Recipes", icon: Home },
-  { to: "/videos", text: "Videos", icon: Home },
-  { to: "/community", text: "Community", icon: Home },
-  { to: "/account", text: "My account", icon: UserRound },
-] as const;
+import { useAccess } from "../features/members/Access";
+import { later } from "../features/weeks/later";
+const nav = (
+  [
+    { to: "/", text: "Home", icon: Home },
+    { to: "/this-week", text: "This week", icon: Home },
+    { to: "/recipes", text: "Recipes", icon: Home },
+    { to: "/videos", text: "Videos", icon: Home },
+    { to: "/community", text: "Community", icon: Home },
+    { to: "/past-weeks", text: "Past weeks", icon: Home },
+    { to: "/account", text: "My account", icon: UserRound },
+  ] as const
+).filter(({ to }) => later.pastWeeks || to !== "/past-weeks");
 function Navigation() {
+  // The founder's area shows only for the founder; the page itself also refuses anyone else.
+  const founder = useAccess().data?.founder === true;
+  const items = founder
+    ? [...nav, { to: "/founder-area", text: brand.founderArea, icon: Home }]
+    : nav;
   return (
     <nav aria-label="Main navigation">
-      {nav.map(({ to, text }) => (
+      {items.map(({ to, text }) => (
         <Link
           key={to}
           to={to}
@@ -49,11 +59,15 @@ function Navigation() {
                 ? "workshop"
                 : to === "/this-week"
                   ? "calendar"
-                  : to === "/files"
-                    ? "vault"
-                    : to === "/account"
-                      ? "community"
-                      : "question"
+                  : to === "/past-weeks"
+                    ? "book"
+                    : to === "/files"
+                      ? "vault"
+                      : to === "/account"
+                        ? "community"
+                        : to === "/founder-area"
+                          ? "lock"
+                          : "question"
             }
             draw={false}
           />
@@ -74,11 +88,17 @@ export function Shell() {
       return () => element.close();
     }
   }, [mobileOpen]);
+  // Signing in from a scrolled page starts the member at the top of Home.
+  const signedIn = Boolean(session);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [signedIn]);
   const [signoutError, setSignoutError] = useState("");
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => {
     setMobileOpen(false);
-    document.getElementById("main-content")?.focus();
+    window.scrollTo(0, 0);
+    document.getElementById("main-content")?.focus({ preventScroll: true });
   }, [pathname]);
   if (!session) return <SignIn />;
   return (
@@ -143,15 +163,19 @@ export function Shell() {
             >
               <Menu size={20} />
             </button>
-            <span>Your workspace</span>
+            <span>{brand.name}</span>
             <ChevronRight size={14} />
             <strong>
               {nav.find((n) => n.to === pathname)?.text ??
-                (pathname.startsWith("/weeks/")
+                (later.pastWeeks && pathname.startsWith("/weeks/")
                   ? "Past weeks"
-                  : pathname.startsWith("/yours/")
+                  : later.startPages && pathname.startsWith("/yours/")
                     ? "Yours from the start"
-                    : "Page")}
+                    : pathname.startsWith("/founder-area")
+                      ? brand.founderArea
+                      : pathname.startsWith("/membership")
+                        ? "Membership"
+                        : "Page")}
             </strong>
           </div>
           <div className="topbar-actions">
@@ -175,11 +199,13 @@ export function Shell() {
           <button
             className="text-button"
             onClick={() =>
-              void auth.auth.signOut().then(({ error }) => {
-                if (error)
-                  setSignoutError("Could not sign out. Please try again.");
-                else queryClient.clear();
-              })
+              void auth.auth
+                .signOut({ scope: config.demo ? "local" : "global" })
+                .then(({ error }) => {
+                  if (error)
+                    setSignoutError("Could not sign out. Please try again.");
+                  else queryClient.clear();
+                })
             }
           >
             <LogOut size={15} /> Sign out

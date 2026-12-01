@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check } from "lucide-react";
-import { Progress, thingLabels } from "./ticks";
+import { ArrowRight } from "lucide-react";
 import { LoadProblem } from "./problems";
 import { useThisWeek } from "./ThisWeek";
 import { WeekLabels } from "./WeekView";
+import { WeekHero } from "./WeekHero";
 export function HomeWeek() {
   const query = useThisWeek();
   const week = query.data?.week;
@@ -31,37 +31,18 @@ export function HomeWeek() {
         <p>Your recipe, video and job will be here.</p>
       </section>
     );
-  const things = [
-    { thing: "recipe", title: week.recipe.title },
-    { thing: "video", title: week.video.title },
-    { thing: "post", title: week.post.title },
-  ] as const;
   return (
-    <section className="home-week" aria-labelledby="home-week-title">
-      <p className="thing-kind">This week · {week.title}</p>
-      <h2 id="home-week-title">Three things. Do them in any order.</h2>
+    <>
       <WeekLabels week={week} />
-      <ul className="home-things">
-        {things.map(({ thing, title }) => {
-          const done = week.ticked.includes(thing);
-          return (
-            <li key={thing} className={done ? "done" : ""}>
-              <span className="home-thing-kind">{thingLabels[thing].kind}</span>
-              <span className="home-thing-title">{title}</span>
-              <span className="home-thing-state">
-                {done ? (
-                  <Check size={15} strokeWidth={3} aria-hidden="true" />
-                ) : null}
-                {done ? "Done" : "To do"}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <Progress ticked={week.ticked} />
-      <Link className="primary" to="/this-week">
-        Open This week <ArrowRight size={17} />
-      </Link>
-    </section>
+      <WeekHero
+        week={week}
+        eyebrow={"This week · " + week.title}
+        action={
+          <Link className="primary" to="/this-week">
+            Open This week <ArrowRight size={17} />
+          </Link>
+        }
+      />
+    </>
   );
 }

@@ -29,6 +29,14 @@
   // They are set once in the hosting's own settings (APP_ORIGIN, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
   // and kept on every update. Without them the app answers "cannot connect", on purpose.
   "env": {
+    "demo": {
+      "name": "chilli-course-demo",
+      "vars": {
+        "APP_ENV": "production",
+        "APP_ORIGIN": "https://app.chilli.example.test",
+      },
+      "routes": [{ "pattern": "app.chilli.example.test/*", "zone_name": "example.test" }],
+    },
     "online": {
       "name": "chilli-course-test",
       "vars": {
