@@ -1,22 +1,15 @@
-# Week 21 | Open the pilot
+# Chilli Community
 
-Chilli planned a six-week pilot and tracked joining, ticks and posts. The founder’s area records six invitations and four joins. A member asked for a Tuesday reminder, so the founder added it to their plan and sends it by hand.
+Choose a week branch to see the app at that point and read its README. This default branch has the Week 21 app.
 
-## Where to look
+- `week-13` · [Your product plan](docs/course/week-13-product-plan.md)
+- `week-14` · [Start from the base app](docs/course/week-14-setup.md)
+- `week-15` · [First journey](docs/course/week-15-first-journey.md)
+- `week-16` · [Next journey](docs/course/week-16-next-journey.md)
+- `week-17` · [Payments and access](docs/course/week-17-payments.md)
+- `week-18` · [Test as your members would](docs/course/week-18-member-test.md)
+- `week-19` · [Make the changes and put it live](docs/course/week-19-launch.md)
+- `week-20` · [Make your app safer](docs/course/week-20-fix-record.md)
+- `week-21` · [Open the pilot](docs/course/week-21-pilot.md)
 
-- [Pilot plan and measures](docs/course/week-21-pilot.md)
-- [Feedback log](docs/course/week-21-feedback.md)
-- [Founder’s area](apps/web/src/features/founder/FounderArea.tsx)
-- [Local app guide](docs/course/local.md)
-
-## How it was checked
-
-The course recorded the four joins. It left later tick and post counts unmeasured. The previous local security checks cover the app’s membership boundaries.
-
-To run the basic checks, install Node 22.19 or later and pnpm 10.33.2. Run `pnpm install --frozen-lockfile` and `pnpm typecheck` in this folder. The first install needs internet access unless the packages are cached. Type-checking needs no accounts or keys.
-
-The local course runner requires macOS and `lsof`.
-
-## What comes next
-
-Week 22 builds a warm prospect list in your contacts. Record why each person is a fit and take one next step.
+The local course runner requires macOS and `lsof`. See the [local app guide](docs/course/local.md).
