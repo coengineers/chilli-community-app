@@ -13,6 +13,8 @@ Chilli added a membership page for the £8 monthly offer and set aside up to 20 
 
 Local practice accounts showed the locked and paid views. The later local suite used mock Stripe events. Sending and receiving real Stripe test events requires your own Stripe test credentials, price and HTTPS test address.
 
+Week one is planned to open on Monday 16 November 2026.
+
 The local course runner requires macOS and `lsof`.
 
 ## What comes next

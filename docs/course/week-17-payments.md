@@ -25,7 +25,7 @@ period. Priya still handles the refund and stops future renewals in Stripe.
 
 ## Opening day
 
-The first £8 fell due when week one opened, Monday 19 October 2026 at midnight
+The first £8 falls due when week one opens, planned for Monday 16 November 2026 at midnight
 in Europe/London. Before opening, Stripe Checkout anchors subscription billing
 to that date with no proration. From opening onwards it starts billing on
 Checkout completion. A return from Checkout confirms neither payment nor
