@@ -38,6 +38,19 @@ These diagrams and their editable Excalidraw sources come from the CoEngineers b
 - [how-the-app-works.excalidraw](../docs/architecture/how-the-app-works.excalidraw)
 - [how-the-app-works.svg](../docs/architecture/how-the-app-works.svg)
 
+### Practice images and video
+
+CoEngineers made these practice assets for Chilli. The MP4 and WebM files are two encodes of the practice clip.
+
+- [practice-chilli-oil.webp](../apps/web/public/weeks/practice-chilli-oil.webp)
+- [practice-rescue.webp](../apps/web/public/weeks/practice-rescue.webp)
+- [practice-starter.webp](../apps/web/public/weeks/practice-starter.webp)
+- [practice-video-capture.vtt](../apps/web/public/weeks/practice-video-capture.vtt)
+- [practice-video-poster.webp](../apps/web/public/weeks/practice-video-poster.webp)
+- [practice-video.mp4](../apps/web/public/weeks/practice-video.mp4)
+- [practice-video.vtt](../apps/web/public/weeks/practice-video.vtt)
+- [practice-video.webm](../apps/web/public/weeks/practice-video.webm)
+
 ## Dependencies
 
 Lucide and other libraries are listed in the [lockfile](../pnpm-lock.yaml). Their own licence terms apply.

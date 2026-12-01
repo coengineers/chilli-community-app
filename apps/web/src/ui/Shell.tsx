@@ -22,8 +22,11 @@ import { Brand } from "./Brand";
 import { brand } from "../brand";
 import { RoughIcon } from "./RoughIcon";
 const nav = [
-  { to: "/", text: brand.navHome, icon: Home },
-  { to: "/account", text: brand.navAccount, icon: UserRound },
+  { to: "/", text: "Home", icon: Home },
+  { to: "/this-week", text: "This week", icon: Home },
+  { to: "/recipes", text: "Recipes", icon: Home },
+  { to: "/videos", text: "Videos", icon: Home },
+  { to: "/account", text: "My account", icon: UserRound },
 ] as const;
 function Navigation() {
   return (
@@ -43,11 +46,13 @@ function Navigation() {
             name={
               to === "/"
                 ? "workshop"
-                : to === "/files"
-                  ? "vault"
-                  : to === "/account"
-                    ? "community"
-                    : "question"
+                : to === "/this-week"
+                  ? "calendar"
+                  : to === "/files"
+                    ? "vault"
+                    : to === "/account"
+                      ? "community"
+                      : "question"
             }
             draw={false}
           />
@@ -137,10 +142,15 @@ export function Shell() {
             >
               <Menu size={20} />
             </button>
-            <span>{brand.topBarLabel}</span>
+            <span>Your workspace</span>
             <ChevronRight size={14} />
             <strong>
-              {nav.find((n) => n.to === pathname)?.text ?? "Page"}
+              {nav.find((n) => n.to === pathname)?.text ??
+                (pathname.startsWith("/weeks/")
+                  ? "Past weeks"
+                  : pathname.startsWith("/yours/")
+                    ? "Yours from the start"
+                    : "Page")}
             </strong>
           </div>
           <div className="topbar-actions">
@@ -160,7 +170,7 @@ export function Shell() {
           {signoutError && <Notice error>{signoutError}</Notice>}
         </main>
         <footer className="main-footer">
-          <span>{brand.mainFooter}</span>
+          <span>{brand.footer}</span>
           <button
             className="text-button"
             onClick={() =>

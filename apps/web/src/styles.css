@@ -59,6 +59,8 @@ button:disabled {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
+video:focus-visible,
+video:focus-within,
 label:focus-within {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
@@ -1237,6 +1239,439 @@ main {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* This week (Epic 1): the week's three things, ticks, past weeks and the pages from the start. */
+.thing-kind {
+  font-family: var(--mono-font);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.week-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.week-labels:empty {
+  display: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--chrome);
+  color: var(--text);
+}
+.home-week {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 32px;
+}
+.home-week h2 {
+  font-size: 30px;
+  line-height: 1.2;
+  margin-bottom: 14px;
+}
+.home-things {
+  list-style: none;
+  margin: 8px 0 24px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.home-things li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+}
+.home-thing-kind {
+  font-size: 12px;
+  color: var(--muted);
+}
+.home-thing-title {
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+}
+.week-empty h2 {
+  margin-bottom: 6px;
+}
+.week-things {
+  display: grid;
+  gap: 24px;
+  max-width: 880px;
+}
+.week-thing {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 32px;
+  min-width: 0;
+}
+.week-thing h2 {
+  font-size: 28px;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.thing-intro {
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+.recipe-photo {
+  margin: 0 0 20px;
+}
+.recipe-photo img {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.recipe-photo figcaption,
+.media-note {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.recipe-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--chrome);
+}
+.recipe-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.recipe-facts dd {
+  margin: 2px 0 0;
+  font-family: var(--display-font);
+  font-size: 20px;
+  font-weight: 600;
+}
+.recipe-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 32px;
+}
+.recipe-body h3 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+.ingredients,
+.method {
+  margin: 0;
+  padding-left: 22px;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.65;
+}
+.ingredients li,
+.method li {
+  margin-bottom: 8px;
+}
+.recipe-note {
+  font-size: 16px;
+  color: var(--text);
+  margin: 16px 0 0;
+}
+.video-frame video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 520px;
+  background: var(--text);
+  border-radius: 12px;
+}
+.post-job {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--text);
+  max-width: 62ch;
+}
+.post-from {
+  font-size: 14px;
+  margin-bottom: 0;
+}
+@media (max-width: 760px) {
+  .home-week,
+  .week-thing {
+    padding: 22px 18px;
+  }
+  .home-week h2 {
+    font-size: 25px;
+  }
+  .home-things {
+    grid-template-columns: 1fr;
+  }
+  .week-thing h2 {
+    font-size: 24px;
+  }
+  .recipe-body {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+.video-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 14px;
+}
+.video-controls .media-note {
+  margin: 0;
+}
+.secondary[aria-pressed="true"] {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+.week-progress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 880px;
+  font-size: 15px;
+  color: var(--text);
+}
+.home-week .week-progress {
+  margin: 0 0 22px;
+}
+.week-progress strong {
+  font-family: var(--display-font);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.progress-track {
+  flex: 1;
+  max-width: 320px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--chrome);
+  overflow: hidden;
+}
+.progress-track > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s;
+}
+.home-thing-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.home-things li.done .home-thing-state {
+  color: var(--text);
+  font-weight: 600;
+}
+.tick-row {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.tick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  max-width: 420px;
+}
+.tick input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.tick-box {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 2px solid var(--input-border);
+  background: var(--surface);
+  color: var(--accent-text);
+}
+.tick.done .tick-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.tick-text {
+  flex: 1;
+}
+.tick-state {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.tick.done .tick-state {
+  color: var(--text);
+}
+.tick-row .notice {
+  max-width: 560px;
+}
+@media (max-width: 760px) {
+  .tick {
+    max-width: none;
+  }
+  .week-progress {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+}
+.past-weeks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  max-width: 880px;
+}
+.past-week {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.past-week .thing-kind {
+  grid-column: 1;
+  margin: 0;
+}
+.past-week-title {
+  grid-column: 1;
+  font-family: var(--display-font);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+}
+.past-week-done {
+  grid-column: 1;
+  font-size: 14px;
+  color: var(--muted);
+}
+.past-week svg {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  margin: -12px 0 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.start-pages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.start-page-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  height: 100%;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.start-page-link .thing-kind,
+.start-page-title,
+.start-page-summary {
+  grid-column: 1;
+  margin: 0;
+}
+.start-page-title {
+  font-family: var(--display-font);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--text);
+}
+.start-page-summary {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.start-page-link svg {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+}
+.start-page {
+  max-width: 880px;
+}
+.start-page-section + .start-page-section {
+  margin-top: 26px;
+}
+.start-page-section h2 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+@media (max-width: 760px) {
+  .start-pages {
+    grid-template-columns: 1fr;
+  }
+}
+.notice-action {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 16px;
+  border: 1px solid currentColor;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* CoEngineers design tokens used by the Chilli components. */

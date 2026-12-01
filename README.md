@@ -1,18 +1,21 @@
-# Week 14 | Start from the base app
+# Week 15 | First journey
 
-Chilli put its wordmark, colours and welcome copy into the base app. Members could sign in, open Home and change their profile in My account.
+Home leads members to a recipe, a short video and one job for their plant. Members can tick each item as they go. Each account has its own progress.
 
 ## Where to look
 
-- [Setup and account map](docs/course/week-14-setup.md)
-- [Home screen](apps/web/src/features/overview/Overview.tsx)
-- [My account screen](apps/web/src/features/account/Account.tsx)
-- [Brand settings](apps/web/src/brand.ts)
+- [First journey notes](docs/course/week-15-first-journey.md)
+- [This week screen](apps/web/src/features/weeks/ThisWeek.tsx)
+- [Progress controls](apps/web/src/features/weeks/ticks.tsx)
+- [Local app setup](docs/DEVELOPING.md)
+- [Database rules for ticks](supabase/migrations/20260923000200_ticks.sql)
 
 ## How it was checked
 
-The course run opened Home and My account with local practice accounts. Hosted email, recovery and a physical phone check remained open.
+The course captured the journey locally, including the three items and progress controls. Its done test asks members to sign back in and find their ticks. A physical phone try remained open.
+
+To run the basic checks, install Node 22.19 or later and pnpm 10.33.2. Run `pnpm install --frozen-lockfile` and `pnpm typecheck` in this folder. The first install needs internet access unless the packages are cached. Type-checking needs no accounts or keys. At this checkpoint TypeScript flags an old Files menu condition.
 
 ## What comes next
 
-Week 15 adds the first member journey, This week.
+Week 16 lets members share a windowsill photo and note.

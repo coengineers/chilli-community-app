@@ -8,6 +8,7 @@ import {
   createRouter,
   RouterProvider,
   Link,
+  notFound,
 } from "@tanstack/react-router";
 import { SessionContext, queryClient } from "./lib/session";
 import { auth } from "./lib/client";
@@ -17,6 +18,9 @@ import { Overview } from "./features/overview/Overview";
 import { Account } from "./features/account/Account";
 import { Files } from "./features/files/Files";
 import { Guide } from "./features/guide/Guide";
+import { ThisWeek } from "./features/weeks/ThisWeek";
+import { PastWeek, PastWeeks } from "./features/weeks/PastWeeks";
+import { StartPage } from "./features/weeks/StartPages";
 const rootRoute = createRootRoute({
   component: Shell,
   notFoundComponent: () => (
@@ -38,6 +42,45 @@ const routeTree = rootRoute.addChildren([
     getParentRoute: () => rootRoute,
     path: "/",
     component: Overview,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/recipes",
+    component: () => <ThisWeek section="recipe" />,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/videos",
+    component: () => <ThisWeek section="video" />,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/this-week",
+    component: ThisWeek,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/past-weeks",
+    beforeLoad: () => {
+      throw notFound();
+    },
+    component: PastWeeks,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/weeks/$number",
+    beforeLoad: () => {
+      throw notFound();
+    },
+    component: PastWeek,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/yours/$slug",
+    beforeLoad: () => {
+      throw notFound();
+    },
+    component: StartPage,
   }),
   createRoute({
     getParentRoute: () => rootRoute,

@@ -4,6 +4,12 @@ import { accountService } from "./modules/account/application/service";
 import { profileRepository } from "./modules/account/infrastructure/supabase";
 import { filesService } from "./modules/files/application/service";
 import { fileStore } from "./modules/files/infrastructure/supabase";
+import { weeksService } from "./modules/weeks/application/service";
+import {
+  startPageStore,
+  tickStore,
+  weekStore,
+} from "./modules/weeks/infrastructure/supabase";
 export async function services(config: Configuration, token: string) {
   const client = createClient(
     config.SUPABASE_URL,
@@ -27,6 +33,11 @@ export async function services(config: Configuration, token: string) {
   return {
     account: accountService(profileRepository(client, data.user.id)),
     files: filesService(fileStore(client, data.user.id)),
+    weeks: weeksService(
+      weekStore(client),
+      tickStore(client, data.user.id),
+      startPageStore(client),
+    ),
   };
 }
 export type Services = Awaited<ReturnType<typeof services>>;
