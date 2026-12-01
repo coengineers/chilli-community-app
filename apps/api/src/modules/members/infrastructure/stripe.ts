@@ -41,7 +41,10 @@ const invoice = stripeObject.extend({
     ),
   }),
 });
-const checkoutSession = stripeObject.extend({ url: z.url() });
+const checkoutSession = stripeObject.extend({
+  url: z.url().nullable(),
+  status: z.string().nullable(),
+});
 const price = stripeObject.extend({
   active: z.literal(true),
   currency: z.literal("gbp"),
@@ -149,6 +152,14 @@ async function verifiedEvent(raw: string, signature: string, secret: string) {
   return null;
 }
 
+function checkoutUrl(session: z.infer<typeof checkoutSession>) {
+  if (session.status !== "open" || !session.url) return null;
+  const url = new URL(session.url);
+  if (url.origin !== "https://checkout.stripe.com")
+    throw new Error("CHECKOUT_UNAVAILABLE");
+  return url.href;
+}
+
 export function stripeMembership(
   config: Configuration,
   settings: StripeSettings,
@@ -171,6 +182,24 @@ export function stripeMembership(
       });
       if (error) throw new Error("CHECKOUT_UNAVAILABLE");
       if (!attempt) return null;
+      const { data: details, error: readError } = await db
+        .from("stripe_checkout_attempts")
+        .select("checkout_session, created_at")
+        .eq("id", attempt)
+        .single();
+      if (readError) throw new Error("CHECKOUT_UNAVAILABLE");
+      if (details.checkout_session) {
+        if (!/^cs_test_[a-zA-Z0-9]+$/.test(details.checkout_session))
+          throw new Error("CHECKOUT_UNAVAILABLE");
+        return checkoutUrl(
+          await stripe(
+            "checkout/sessions/" + details.checkout_session,
+            checkoutSession,
+          ),
+        );
+      }
+      if (Date.now() - Date.parse(details.created_at) >= 23 * 60 * 60 * 1000)
+        throw new Error("CHECKOUT_REQUIRES_RECONCILIATION");
       const form = new URLSearchParams({
         mode: "subscription",
         "payment_method_types[0]": "card",
@@ -197,10 +226,14 @@ export function stripeMembership(
         form,
         attempt,
       );
-      const url = new URL(session.url);
-      if (url.origin !== "https://checkout.stripe.com")
+      if (!/^cs_test_[a-zA-Z0-9]+$/.test(session.id))
         throw new Error("CHECKOUT_UNAVAILABLE");
-      return url.href;
+      const { error: saveError } = await db
+        .from("stripe_checkout_attempts")
+        .update({ checkout_session: session.id })
+        .eq("id", attempt);
+      if (saveError) throw new Error("CHECKOUT_UNAVAILABLE");
+      return checkoutUrl(session);
     },
 
     async receive(raw: string, signature: string) {

@@ -1,26 +1,17 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { auth } from "../../lib/client";
+import { bundledWeekMedia, weekMedia } from "./media";
 /**
  * The recipe's photo. A photo the founder added is a private file, fetched with the member's own
- * sign-in: there is no public link to it. Practice photos travel with the app's pages.
+ * sign-in: there is no public link to it. The bundled recipe photo uses the same member gate.
  */
 export function RecipePhoto({ src, alt }: { src: string; alt: string }) {
-  const isPrivate = src.startsWith("/api/");
+  const isPrivate = src.startsWith("/api/") || bundledWeekMedia(src);
   const photo = useQuery({
     queryKey: ["recipePhoto", src],
     enabled: isPrivate,
     staleTime: Infinity,
-    queryFn: async () => {
-      const { data } = await auth.auth.getSession();
-      const response = await fetch(src, {
-        headers: {
-          Authorization: "Bearer " + (data.session?.access_token ?? ""),
-        },
-      });
-      if (!response.ok) throw new Error("PHOTO_UNAVAILABLE");
-      return response.blob();
-    },
+    queryFn: ({ signal }) => weekMedia(src, signal),
   });
   const [url, setUrl] = useState("");
   useEffect(() => {

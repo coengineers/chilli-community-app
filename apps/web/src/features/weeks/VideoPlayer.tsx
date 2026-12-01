@@ -1,5 +1,7 @@
 import { captureMode } from "../../lib/capture";
 import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { bundledWeekMedia, weekMedia } from "./media";
 import { Captions } from "lucide-react";
 import { Notice } from "../../ui/primitives";
 import type { Week } from "../../../../../packages/contracts/src";
@@ -12,17 +14,48 @@ export function VideoPlayer({ video }: { video: Week["video"] }) {
 
   const [captionsOn, setCaptionsOn] = useState(false);
   const [broken, setBroken] = useState(false);
-  const last = video.sources.length - 1;
-  // Captions the founder added as text are given to the player as a file made on this device.
-  const [captionsUrl, setCaptionsUrl] = useState(captionsPath);
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const paths = [
+    ...video.sources.map(({ src }) => src),
+    video.poster ?? "",
+    captionsPath,
+  ].filter(bundledWeekMedia);
+  const media = useQuery({
+    queryKey: ["weekVideo", paths],
+    enabled: paths.length > 0,
+    queryFn: async ({ signal }) =>
+      Promise.all(
+        paths.map(async (path) => ({
+          path,
+          blob: await weekMedia(path, signal),
+        })),
+      ),
+  });
   useEffect(() => {
-    if (!video.captionsText) return setCaptionsUrl(captionsPath);
+    if (!media.data) return;
+    const next = Object.fromEntries(
+      media.data.map(({ path, blob }) => [path, URL.createObjectURL(blob)]),
+    );
+    setUrls(next);
+    return () => Object.values(next).forEach((url) => URL.revokeObjectURL(url));
+  }, [media.data]);
+  const mediaUrl = (path: string) =>
+    bundledWeekMedia(path) ? urls[path] : path;
+  const sources = video.sources.filter(({ src }) => mediaUrl(src));
+  const last = sources.length - 1;
+  const [customCaptions, setCustomCaptions] = useState("");
+  useEffect(() => {
+    if (!video.captionsText) {
+      setCustomCaptions("");
+      return;
+    }
     const url = URL.createObjectURL(
       new Blob([video.captionsText], { type: "text/vtt" }),
     );
-    setCaptionsUrl(url);
+    setCustomCaptions(url);
     return () => URL.revokeObjectURL(url);
-  }, [captionsPath, video.captionsText]);
+  }, [video.captionsText]);
+  const captionsUrl = customCaptions || mediaUrl(captionsPath);
   useEffect(() => {
     const track = element.current?.textTracks[0];
     if (!track) return;
@@ -36,19 +69,20 @@ export function VideoPlayer({ video }: { video: Week["video"] }) {
     <>
       <div className="video-frame">
         <video
+          key={sources.map(({ src }) => mediaUrl(src)).join(",")}
           ref={element}
           controls
           preload="metadata"
           playsInline
-          poster={video.poster}
+          poster={mediaUrl(video.poster ?? "")}
           aria-label={video.title}
           onError={() => setBroken(true)}
           onLoadedData={() => setBroken(false)}
         >
-          {video.sources.map((source, index) => (
+          {sources.map((source, index) => (
             <source
               key={source.src}
-              src={source.src}
+              src={mediaUrl(source.src)}
               type={source.type}
               onError={index === last ? () => setBroken(true) : undefined}
             />
@@ -64,7 +98,7 @@ export function VideoPlayer({ video }: { video: Week["video"] }) {
           )}
         </video>
       </div>
-      {broken && (
+      {(broken || media.isError) && (
         <Notice error>
           The video won’t play right now. Try again in a moment. The recipe on
           this page has every step.{" "}
@@ -73,7 +107,8 @@ export function VideoPlayer({ video }: { video: Week["video"] }) {
             className="notice-action"
             onClick={() => {
               setBroken(false);
-              element.current?.load();
+              if (media.isError) void media.refetch();
+              else element.current?.load();
             }}
           >
             Try again

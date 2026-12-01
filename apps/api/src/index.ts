@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
@@ -35,6 +36,11 @@ app.use("*", secureHeaders());
 app.use("*", async (c, next) => {
   await next();
   c.header("X-Robots-Tag", "noindex, nofollow");
+});
+app.get("/weeks/:name", (c) => {
+  // Numeric URLs are reserved for the app's router. Bundled media is served below.
+  if (/^\d+$/.test(c.req.param("name"))) return c.env.ASSETS.fetch(c.req.raw);
+  return c.json({ error: "Not found." }, 404);
 });
 app.use("/api/*", async (c, next) => {
   const requestId = crypto.randomUUID();
@@ -121,9 +127,7 @@ app.post("/api/demo/session", async (c) => {
   });
   if (error || !data.session)
     return c.json({ error: "The demo could not open." }, 503);
-  const permission = await client.rpc("is_demo", {
-    person: data.session.user.id,
-  });
+  const permission = await client.rpc("my_demo");
   if (permission.error || permission.data !== true)
     return c.json({ error: "The demo could not open." }, 503);
   return c.json({
@@ -221,6 +225,22 @@ app.all("/api/trpc/*", (c) =>
     createContext: () => ({ services: c.get("services") }),
   }),
 );
+app.get("/api/week-media/:name", async (c) => {
+  if (!(await c.get("services").members.access()).member)
+    return c.json({ error: "An active membership is required." }, 403);
+  const name = c.req.param("name");
+  if (!/^practice-[a-z0-9-]+\.(webp|webm|mp4|vtt)$/.test(name))
+    return c.json({ error: "Not found." }, 404);
+  const response = await c.env.ASSETS.fetch(
+    new Request(new URL("/weeks/" + name, c.req.url)),
+  );
+  if (
+    !response.ok ||
+    response.headers.get("Content-Type")?.includes("text/html")
+  )
+    return c.json({ error: "Not found." }, 404);
+  return response;
+});
 app.get("/api/files", async (c) =>
   c.json(await c.get("services").files.list()),
 );

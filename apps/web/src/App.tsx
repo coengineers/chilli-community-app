@@ -1,4 +1,4 @@
-import { useState, useEffect, type JSX } from "react";
+import { useState, useEffect, useRef, type JSX } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -159,13 +159,16 @@ declare module "@tanstack/react-router" {
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const actor = useRef<string | undefined>(undefined);
   useEffect(() => {
     void auth.auth.getSession().then(({ data }) => {
+      actor.current = data.session?.user.id;
       setSession(data.session);
       setLoading(false);
     });
     const { data } = auth.auth.onAuthStateChange((_event, next) => {
-      if (!next) queryClient.clear();
+      if (actor.current !== next?.user.id) queryClient.clear();
+      actor.current = next?.user.id;
       setSession(next);
     });
     return () => data.subscription.unsubscribe();
@@ -179,7 +182,10 @@ export function App() {
   return (
     <SessionContext.Provider value={session}>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <RouterProvider
+          key={session?.user.id ?? "signed-out"}
+          router={router}
+        />
         <DemoLabel />
       </QueryClientProvider>
     </SessionContext.Provider>
