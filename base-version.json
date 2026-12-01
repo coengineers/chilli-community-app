@@ -1,0 +1,9 @@
+{
+  "base": "coengineers-learner-base",
+  "version": "0.1.0",
+  "status": "local-review-candidate",
+  "sourceCommit": "49341e9ee3d755fa0e4bfc9fd9b6bdabb5846b69",
+  "sourceTag": "v0.1.0-rc.2",
+  "copiedOn": "2026-09-23",
+  "copiedBy": "Course maintainer"
+}
