@@ -88,6 +88,7 @@ it("public configuration exposes only the deliberately public allowlist", async 
     url: env.SUPABASE_URL,
     publishableKey: env.SUPABASE_PUBLISHABLE_KEY,
     local: true,
+    joining: "closed",
     demo: false,
   });
 });

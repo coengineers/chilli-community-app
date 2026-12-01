@@ -2,6 +2,8 @@
 
 Long recipe titles now wrap on narrow screens. Chilli wrote down what to check before release, including joining, sign-in, recovery and a way back if the release fails.
 
+Joining is closed. The sign-in screen says so and sign-up is off.
+
 ## Where to look
 
 - [Release checklist](docs/course/week-19-launch.md)
@@ -16,4 +18,4 @@ The local course runner requires macOS and `lsof`.
 
 ## What comes next
 
-Week 20 tightens access to member media and data.
+Week 20 runs the security, payment and member-access checks before opening joining.

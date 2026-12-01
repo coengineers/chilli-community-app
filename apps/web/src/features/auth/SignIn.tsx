@@ -15,6 +15,7 @@ export function SignIn() {
   const [mode, setMode] = useState<"signin" | "signup" | "recover" | "link">(
     (config.local || config.demo) && !signInLinkProblem ? "signin" : "link",
   );
+  const joiningOpen = config.joining === "open" && !config.demo;
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(
@@ -51,12 +52,10 @@ export function SignIn() {
     const password = String(form.get("password") ?? "");
     if (mode === "link") {
       try {
-        // A link can make an account for any email its owner can open, so a Gumroad buyer
-        // gets straight in; only a paid membership gets past the membership-not-active page.
         const { error: linkError } = await auth.auth.signInWithOtp({
           email,
           options: {
-            shouldCreateUser: true,
+            shouldCreateUser: joiningOpen,
             emailRedirectTo: location.origin + "/this-week",
           },
         });
@@ -81,7 +80,11 @@ export function SignIn() {
               redirectTo: location.origin + "/account",
             })
           : mode === "signup"
-            ? await auth.auth.signUp({ email, password })
+            ? await auth.auth.signUp({
+                email,
+                password,
+                options: { emailRedirectTo: location.origin + "/membership" },
+              })
             : await auth.auth.signInWithPassword({ email, password });
       if (result.error)
         setError(
@@ -95,11 +98,11 @@ export function SignIn() {
             ? "If that account exists, a recovery link is in the local email inbox."
             : "If that account exists, check your email for a recovery link.",
         );
-      else if (
-        mode === "signup" &&
-        !("session" in result.data && result.data.session)
-      )
-        setMessage("Check your email to finish creating your account.");
+      else if (mode === "signup") {
+        if ("session" in result.data && result.data.session)
+          location.assign("/membership");
+        else setMessage("Check your email to finish creating your account.");
+      }
     } catch {
       setError("We cannot connect right now. Please try again.");
     } finally {
@@ -167,7 +170,7 @@ export function SignIn() {
               </button>
             </div>
           )}
-          {!config.local && !config.demo && mode !== "link" && (
+          {!config.local && !config.demo && mode === "signin" && (
             <button
               className="primary full"
               onClick={() =>
@@ -184,7 +187,7 @@ export function SignIn() {
               Continue with GitHub <ArrowRight size={17} />
             </button>
           )}
-          {(config.local || mode === "link") && (
+          {(config.local || mode === "link" || mode === "signup") && (
             <form onSubmit={(event) => void submit(event)}>
               <label htmlFor="email">Email address</label>
               <input
@@ -289,20 +292,31 @@ export function SignIn() {
               )}
             </p>
           )}
-          {config.local && mode !== "link" && (
+          {config.joining === "closed" && (
             <p className="auth-switch">
-              {mode === "signin"
+              Joining is closed. Founding places open after our checks.
+            </p>
+          )}
+          {joiningOpen && mode !== "recover" && (
+            <p className="auth-switch">
+              {mode !== "signup"
                 ? "First time here? "
                 : "Already have an account? "}
               <button
                 className="text-button"
                 onClick={() => {
-                  setMode(mode === "signin" ? "signup" : "signin");
+                  setMode(
+                    mode === "signup"
+                      ? config.local
+                        ? "signin"
+                        : "link"
+                      : "signup",
+                  );
                   setError("");
                   setMessage("");
                 }}
               >
-                {mode === "signin" ? "Create an account" : "Sign in"}
+                {mode === "signup" ? "Sign in" : "Join Chilli Community"}
               </button>
             </p>
           )}
@@ -373,6 +387,9 @@ function Welcome({
           Look round as a demo member <ArrowRight size={17} />
         </button>
         {error && <Notice error>{error}</Notice>}
+        {config.joining === "closed" && (
+          <p>Joining opens soon. Founding places open after our checks.</p>
+        )}
         {!captureMode && (
           <p className="welcome-made-up">
             <ShieldCheck size={18} aria-hidden="true" />

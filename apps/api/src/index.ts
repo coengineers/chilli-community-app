@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
@@ -97,6 +98,7 @@ app.get("/api/config", (c) => {
     url: config.SUPABASE_URL,
     publishableKey: config.SUPABASE_PUBLISHABLE_KEY,
     local: config.APP_ENV === "local",
+    joining: config.JOINING,
     demo: Boolean(config.DEMO_EMAIL && config.DEMO_PASSWORD),
   });
 });

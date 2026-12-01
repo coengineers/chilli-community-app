@@ -86,7 +86,7 @@ export function Membership({ pay = false }: { pay?: boolean } = {}) {
         <p>
           Nothing to pay until week one opens.
           <br />
-          Monday 19 October 2026
+          Monday 16 November 2026
         </p>
         <p>Held at £8 while you stay. Stop any time.</p>
         {checkoutStatus === "returned" && !access.data?.member && (
