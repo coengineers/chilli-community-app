@@ -27,7 +27,10 @@ file_size_limit = "2MiB"
 [auth]
 enabled = true
 site_url = "http://127.0.0.1:21925"
-additional_redirect_urls = ["http://127.0.0.1:21925/account"]
+additional_redirect_urls = [
+  "http://127.0.0.1:21925/account",
+  "http://127.0.0.1:21925/membership",
+]
 jwt_expiry = 3600
 enable_signup = true
 minimum_password_length = 12

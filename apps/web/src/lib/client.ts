@@ -9,6 +9,8 @@ const publicConfig = z.object({
   url: z.string().url(),
   publishableKey: z.string().min(20),
   local: z.boolean(),
+  joining: z.enum(["closed", "open"]),
+  livePayments: z.boolean(),
   demo: z.boolean().default(false),
 });
 const response = await fetch("/api/config");
@@ -30,10 +32,10 @@ export const signInLinkProblem = /(^|[#&?])error_code=/.test(
 if (signInLinkProblem) history.replaceState(null, "", location.pathname);
 export const auth = createClient(config.url, config.publishableKey);
 /**
- * The demo's made-up story starts on Monday 19 October 2026, but the database hides weeks that have not
- * opened, so the demo's data is stored 49 days earlier and every date it shows moves forward by 49 days.
+ * The demo's made-up story starts on Monday 16 November 2026, but the database hides weeks that have not
+ * opened, so the demo's data is stored 77 days earlier and every date it shows moves forward by 77 days.
  */
-export const demoDateShiftDays = 49;
+export const demoDateShiftDays = 77;
 /** A stored date as a member sees it: moved into the demo's story in the public demo, untouched elsewhere. */
 export function shownDate(value: string | number | Date): Date {
   const date = new Date(value);

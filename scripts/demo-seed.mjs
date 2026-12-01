@@ -102,12 +102,12 @@ if (generated) await appendFile(credsOut, generated, { mode: 0o600 });
 await rm(credsOut + ".new");
 
 const day = 86400000;
-// The made-up story: the club opens on Monday 19 October 2026 with Week 0, one week per week after that,
-// so Week 4 is "this week" (from Monday 16 November). The database cannot hold dates in the future (it hides
-// weeks that have not opened), so the weeks are stored 49 days earlier, on Mondays from 31 August 2026, and
-// the app adds the same 49 days to every date it shows in the demo (demoDateShiftDays in apps/web/src/lib/client.ts).
+// The made-up story: the club opens on Monday 16 November 2026 with Week 0, one week per week after that,
+// so Week 4 is "this week" (from Monday 14 December). The database cannot hold dates in the future (it hides
+// weeks that have not opened), so the weeks are stored 77 days earlier, on Mondays from 31 August 2026, and
+// the app adds the same 77 days to every date it shows in the demo (demoDateShiftDays in apps/web/src/lib/client.ts).
 // Week 4 stays the latest open week, so it is always "this week". Its posts are placed just before now so
-// "3 hours ago" keeps working; every older post and reply shows a date on or after 19 October 2026.
+// "3 hours ago" keeps working; every older post and reply shows a date on or after 16 November 2026.
 const firstWeekOpens = Date.UTC(2026, 7, 31, 6);
 const opensAt = (n) => firstWeekOpens + n * 7 * day;
 for (const week of content.weeks) {
@@ -232,7 +232,7 @@ for (const item of content.posts) {
 }
 // The demo member's recipe ideas: the photos in supabase/demo/ideas, each named for its title.
 // Storage stamps them with the time they are uploaded; the hosted demo then has those stamps set to
-// 8, 15, 22, 26 and 30 September 2026 (stored dates; the app shows them 49 days on) with one SQL update
+// 8, 15, 22, 26 and 30 September 2026 (stored dates; the app shows them 77 days on) with one SQL update
 // on storage.objects, because the storage API cannot set a creation date.
 const ideasDir = new URL("../supabase/demo/ideas/", import.meta.url);
 for (const name of (await readdir(ideasDir)).filter((n) => n.endsWith(".jpg")))

@@ -1,6 +1,6 @@
 # Chilli Community
 
-Choose a week branch to see the app at that point and read its README. This default branch has the Week 21 app.
+Choose a week branch to see the app at that point and read its README. This default branch has the Week 21 app. Joining is open after the Week 20 checks. The pilot records people by role and uses the November and December dates.
 
 - `week-13` · [Your product plan](docs/course/week-13-product-plan.md)
 - `week-14` · [Start from the base app](docs/course/week-14-setup.md)

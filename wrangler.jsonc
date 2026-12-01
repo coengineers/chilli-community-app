@@ -12,6 +12,7 @@
   },
   "vars": {
     "APP_ENV": "local",
+    "JOINING": "open",
     "APP_ORIGIN": "http://127.0.0.1:21925",
     "SUPABASE_URL": "http://127.0.0.1:21921",
     "SUPABASE_PUBLISHABLE_KEY": "configure-with-pnpm-setup",
@@ -33,6 +34,7 @@
       "name": "chilli-course-demo",
       "vars": {
         "APP_ENV": "production",
+        "JOINING": "open",
         "APP_ORIGIN": "https://app.chilli.example.test",
       },
     },
@@ -40,6 +42,14 @@
       "name": "chilli-course-test",
       "vars": {
         "APP_ENV": "uat",
+        "JOINING": "open",
+      },
+    },
+    "live": {
+      "name": "chilli-course-live",
+      "vars": {
+        "APP_ENV": "production",
+        "JOINING": "open",
       },
     },
   },
