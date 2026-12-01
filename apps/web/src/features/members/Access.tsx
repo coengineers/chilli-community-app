@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
-import { api, auth, privateRequest } from "../../lib/client";
+import { api, auth, config, privateRequest } from "../../lib/client";
 import { queryClient } from "../../lib/session";
 import { PageHeading } from "../../ui/primitives";
 import { LoadProblem } from "../weeks/problems";
@@ -51,6 +51,9 @@ export function Membership({ pay = false }: { pay?: boolean } = {}) {
   const access = useAccess();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const checkoutLabel = config.livePayments
+    ? "Stripe Checkout"
+    : "Stripe test Checkout";
   const checkoutStatus = new URLSearchParams(location.search).get("checkout");
 
   async function openCheckout() {
@@ -76,7 +79,7 @@ export function Membership({ pay = false }: { pay?: boolean } = {}) {
   return (
     <>
       <PageHeading
-        eyebrow={pay ? "Stripe Checkout · Test mode" : "Membership"}
+        eyebrow={pay ? checkoutLabel : "Membership"}
         title="Windowsill to Plate"
       >
         £8 a month. Up to 20 founding places.
@@ -86,7 +89,7 @@ export function Membership({ pay = false }: { pay?: boolean } = {}) {
         <p>
           Nothing to pay until week one opens.
           <br />
-          Monday 19 October 2026
+          Monday 16 November 2026
         </p>
         <p>Held at £8 while you stay. Stop any time.</p>
         {checkoutStatus === "returned" && !access.data?.member && (
@@ -114,7 +117,7 @@ export function Membership({ pay = false }: { pay?: boolean } = {}) {
                 disabled={pending || access.isPending}
                 onClick={() => void openCheckout()}
               >
-                Open Stripe test Checkout
+                Open {checkoutLabel}
               </button>
             ) : (
               <Link className="primary" to="/membership/pay">

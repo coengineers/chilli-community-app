@@ -3,10 +3,10 @@ import { z } from "zod";
 import { openingTimestamp } from "../../../../../../packages/contracts/src/opening";
 import type { Configuration } from "../../../../../../packages/config/src";
 
-const stripeObject = z.object({ id: z.string(), livemode: z.literal(false) });
+const stripeObject = z.object({ id: z.string(), livemode: z.boolean() });
 const checkoutEvent = z.object({
   id: z.string().regex(/^evt_[a-zA-Z0-9]+$/),
-  livemode: z.literal(false),
+  livemode: z.boolean(),
   type: z.string(),
   data: z.object({ object: stripeObject.passthrough() }),
 });
@@ -57,6 +57,7 @@ const price = stripeObject.extend({
   }),
 });
 type StripeSettings = {
+  livemode: boolean;
   key: string;
   webhookSecret: string;
   price: string;
@@ -68,15 +69,17 @@ export function stripeSettings(
   bindings: object,
 ): StripeSettings | null {
   const env = bindings as Record<string, unknown>;
-  const key = env.CHILLI_STRIPE_TEST_SECRET_KEY;
-  const webhookSecret = env.CHILLI_STRIPE_TEST_WEBHOOK_SECRET;
-  const price = env.CHILLI_STRIPE_TEST_PRICE_ID;
+  const livemode = config.APP_ENV === "production";
+  const prefix = livemode ? "CHILLI_STRIPE_LIVE_" : "CHILLI_STRIPE_TEST_";
+  const key = env[prefix + "SECRET_KEY"];
+  const webhookSecret = env[prefix + "WEBHOOK_SECRET"];
+  const price = env[prefix + "PRICE_ID"];
+  const keyPattern = livemode ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
   const databaseKey = env.CHILLI_STRIPE_DATABASE_KEY;
   if (
-    config.APP_ENV === "production" ||
     config.DEMO_EMAIL ||
     typeof key !== "string" ||
-    !/^(sk|rk)_test_/.test(key) ||
+    !keyPattern.test(key) ||
     typeof webhookSecret !== "string" ||
     !webhookSecret.startsWith("whsec_") ||
     typeof price !== "string" ||
@@ -85,11 +88,11 @@ export function stripeSettings(
     databaseKey.length < 20
   )
     return null;
-  return { key, webhookSecret, price, databaseKey };
+  return { livemode, key, webhookSecret, price, databaseKey };
 }
 
 function stripeRequest(settings: StripeSettings, request = fetch) {
-  return async <T>(
+  return async <T extends { livemode: boolean }>(
     path: string,
     shape: z.ZodType<T>,
     form?: URLSearchParams,
@@ -107,7 +110,10 @@ function stripeRequest(settings: StripeSettings, request = fetch) {
       redirect: "error",
     });
     if (!response.ok) throw new Error("STRIPE_UNAVAILABLE");
-    return shape.parse(await response.json());
+    const object = shape.parse(await response.json());
+    if (object.livemode !== settings.livemode)
+      throw new Error("STRIPE_MODE_MISMATCH");
+    return object;
   };
 }
 
@@ -173,6 +179,9 @@ export function stripeMembership(
     },
   });
   const stripe = stripeRequest(settings, request);
+  const sessionId = settings.livemode
+    ? /^cs_live_[a-zA-Z0-9]+$/
+    : /^cs_test_[a-zA-Z0-9]+$/;
   return {
     async checkout(userId: string) {
       await stripe("prices/" + settings.price, price);
@@ -189,7 +198,7 @@ export function stripeMembership(
         .single();
       if (readError) throw new Error("CHECKOUT_UNAVAILABLE");
       if (details.checkout_session) {
-        if (!/^cs_test_[a-zA-Z0-9]+$/.test(details.checkout_session))
+        if (!sessionId.test(details.checkout_session))
           throw new Error("CHECKOUT_UNAVAILABLE");
         return checkoutUrl(
           await stripe(
@@ -226,8 +235,7 @@ export function stripeMembership(
         form,
         attempt,
       );
-      if (!/^cs_test_[a-zA-Z0-9]+$/.test(session.id))
-        throw new Error("CHECKOUT_UNAVAILABLE");
+      if (!sessionId.test(session.id)) throw new Error("CHECKOUT_UNAVAILABLE");
       const { error: saveError } = await db
         .from("stripe_checkout_attempts")
         .update({ checkout_session: session.id })
@@ -238,7 +246,12 @@ export function stripeMembership(
 
     async receive(raw: string, signature: string) {
       const event = await verifiedEvent(raw, signature, settings.webhookSecret);
-      if (!event) return false;
+      if (
+        !event ||
+        event.livemode !== settings.livemode ||
+        event.data.object.livemode !== settings.livemode
+      )
+        return false;
       const object = event.data.object;
       let source: Record<string, unknown>;
       let subscriptionId: string | null = null;
@@ -310,7 +323,7 @@ export function stripeMembership(
         return true;
       }
       const metadata = attemptMetadata.safeParse(source.metadata);
-      // The test account may also contain unrelated Stripe products.
+      // The Stripe account may also contain unrelated products.
       if (!metadata.success || metadata.data.chilli_price !== settings.price)
         return true;
       const { error } = await db.rpc("apply_stripe_checkout_event", {

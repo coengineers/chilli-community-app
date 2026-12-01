@@ -4,6 +4,7 @@ export const configuration = z.object({
   SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
   APP_ORIGIN: z.string().url(),
   APP_ENV: z.enum(["local", "uat", "production"]),
+  JOINING: z.enum(["closed", "open"]).default("closed"),
   // The public demo only: the one shared member login, shown on the sign-in page by design.
   DEMO_EMAIL: z.string().email().optional(),
   DEMO_PASSWORD: z.string().min(12).optional(),

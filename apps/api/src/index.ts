@@ -103,6 +103,8 @@ app.get("/api/config", (c) => {
     url: config.SUPABASE_URL,
     publishableKey: config.SUPABASE_PUBLISHABLE_KEY,
     local: config.APP_ENV === "local",
+    joining: config.JOINING,
+    livePayments: config.APP_ENV === "production" && !config.DEMO_EMAIL,
     demo: Boolean(config.DEMO_EMAIL && config.DEMO_PASSWORD),
   });
 });
@@ -199,8 +201,8 @@ app.use("/api/*", async (c, next) => {
 app.post("/api/stripe/checkout", async (c) => {
   const config = parseConfiguration(c.env);
   const settings = stripeSettings(config, c.env);
-  if (!settings)
-    return c.json({ error: "Stripe test Checkout is unavailable." }, 503);
+  if (!settings || (settings.livemode && config.JOINING === "closed"))
+    return c.json({ error: "Stripe Checkout is unavailable." }, 503);
   const member = c.get("services");
   if (!member.emailConfirmed)
     return c.json({ error: "Confirm your email first." }, 403);

@@ -2,6 +2,8 @@
 
 Chilli moved the week’s media behind a membership check. The app reuses an open Checkout session and clears saved screen data when one account replaces another in the same browser. The database also tightens access to member records.
 
+Joining opened after the three checks passed.
+
 ## Where to look
 
 - [Ranked issues and fixes](docs/course/week-20-fix-record.md)
