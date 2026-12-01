@@ -10,7 +10,9 @@ Chilli wrote a member walkthrough with expected results and graded earlier issue
 
 ## How it was checked
 
-The course’s local check passed in Chrome at 390 pixels wide. The tick and post were still there after reload. A fresh walkthrough with a person on a physical phone remained open.
+The course’s local check passed in Chrome at 390 pixels wide. The tick and post were still there after reload. A fresh phone walkthrough with a tester who had never seen the app remained open. The walkthrough records people by role.
+
+Week one is planned to open on Monday 16 November 2026.
 
 The local course runner requires macOS and `lsof`.
 
