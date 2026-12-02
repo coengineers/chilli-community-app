@@ -27,7 +27,9 @@ Each copy lives in accounts its founder owns: the code on GitHub, the database o
   app refuse configuration and readiness. Keep privileged keys server-side.
 - The database is set up from `supabase/migrations/`, in date order: with `supabase db push` against the founder's own project, or by running each file in the project's SQL editor. Never use `supabase config push`: the checked-in settings are for the local copy (email confirmation is off there).
 - In the project's sign-in settings, the site address is the app's own address and its `/account` page is an allowed return address. Keep email confirmation on.
-- The loopback values in `wrangler.jsonc` must never serve a hosted app. No hosted service-role key is needed by the runtime.
+- The loopback values in `wrangler.jsonc` must never serve a hosted app.
+  Public app configuration uses only the Supabase publishable key. Stripe
+  Checkout and webhooks require the server-side `CHILLI_STRIPE_DATABASE_KEY`.
 
 Checked on 2 October 2026 from a fresh copy made with Use this template: the app opens on its sign-in page at a free Cloudflare address, health and readiness are green against a free Supabase project in London, and the settings survive an update. Not yet checked from this base: sign-up, confirmation and recovery email on a hosted address, an update that follows an approved change by itself, and backups.
 

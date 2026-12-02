@@ -2,7 +2,7 @@
 
 | Priority | Finding and affected people | Change |
 | --- | --- | --- |
-| High | A shared demo password was returned from app configuration. If the wrong account were configured, it could expose a member or founder login. | The public config carries a flag. The server first checks the account's read-only demo identity in the database and returns a scoped session only for that account. |
+| High | An account marked as both demo and founder could give a visitor a founder session. | The Worker refuses a demo session when the account is also a founder. |
 | High | Bundled weekly video and captions were separate public assets. | The Worker checks current membership before serving the bundled week media. Members' photos retain their private storage policy. |
 | High | A retry after the provider's idempotency window could create another Checkout for a reserved seat. | Store and reuse the exact open Checkout session. A stale reservation without a recorded session needs operator reconciliation. |
 | Medium | Authenticated callers could ask public RPC helpers whether another account was a member or founder. Expired members could read their own reaction rows. | Move policy helpers outside the exposed API schema and require active membership for the reaction reads. |

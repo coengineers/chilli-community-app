@@ -16,8 +16,12 @@ and `checkout.session.expired` at `/api/stripe/webhook`. Keep this database sepa
 from live membership data. The Worker uses the Stripe 2024-06-20 API object shape.
 The current production and public demo Worker configurations cannot activate test Checkout.
 
-On Monday 2 November 2026, after the merge, a Stripe test payment on my
-phone at the test address opened This week, and an ended member saw the locked
+On Monday 2 November 2026, before opening, Stripe test Checkout scheduled
+the first £8 for 16 November. The return page said “Waiting for payment
+confirmation.” This week stayed locked.
+
+In a separate local check, a practice account with a seeded paid period
+reached This week. A practice account with an ended period saw the locked
 page.
 
 A network failure
