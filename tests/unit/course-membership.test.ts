@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
@@ -60,6 +61,104 @@ describe.skipIf(!process.env.CHILLI_COURSE_SECURITY)(
     });
 
     afterEach(() => vi.unstubAllGlobals());
+
+    it("keeps test payments and reservations out of live membership", async () => {
+      const member = async () =>
+        (await tom.rpc("my_access").single()).data?.member;
+      const mode = (live: boolean) =>
+        execFileSync(
+          "docker",
+          [
+            "exec",
+            "-i",
+            "supabase_db_chilli-public-course",
+            "psql",
+            "-U",
+            "postgres",
+            "-d",
+            "postgres",
+            "-v",
+            "ON_ERROR_STOP=1",
+          ],
+          {
+            input:
+              "update chilli_private.stripe_settings set livemode = " +
+              live +
+              " where singleton;",
+            stdio: ["pipe", "ignore", "pipe"],
+          },
+        );
+      const reservation = {
+        person: actors.tom.id,
+        chosen_price: "price_CourseFixture",
+      };
+      const before = await tom.from("weeks").select("id");
+      expect(before.error).toBeNull();
+      expect(before.data?.length).toBeGreaterThan(0);
+      expect(await member()).toBe(true);
+      mode(true);
+      try {
+        expect(await member()).toBe(false);
+        expect(
+          await tom
+            .from("weeks")
+            .select("id")
+            .then(({ data }) => data),
+        ).toEqual([]);
+        const refused = await admin.rpc("open_stripe_checkout", {
+          ...reservation,
+          payment_livemode: false,
+        });
+        expect(refused.error).not.toBeNull();
+        const live = await admin.rpc("open_stripe_checkout", {
+          ...reservation,
+          payment_livemode: true,
+        });
+        expect(live.error).toBeNull();
+        expect(typeof live.data).toBe("string");
+        const invoice = {
+          event_id: "evt_ModeFixture",
+          attempt_id: live.data,
+          chosen_price: reservation.chosen_price,
+          subscription_id: null,
+          closes: true,
+          invoice_id: "in_ModeFixture",
+          starts: new Date(Date.now() - 1000).toISOString(),
+          ends: new Date(Date.now() + 60000).toISOString(),
+          was_refunded: false,
+        };
+        const wrongMode = await admin.rpc("apply_stripe_checkout_event", {
+          ...invoice,
+          payment_livemode: false,
+        });
+        expect(wrongMode.error).not.toBeNull();
+        expect(await member()).toBe(false);
+        const rightMode = await admin.rpc("apply_stripe_checkout_event", {
+          ...invoice,
+          payment_livemode: true,
+        });
+        expect(rightMode.error).toBeNull();
+        expect(await member()).toBe(true);
+        const founder = session(anon);
+        const signed = await founder.auth.signInWithPassword(
+          credential(actors.priya),
+        );
+        expect(Boolean(signed.data.session)).toBe(true);
+        const list = await founder.rpc("founder_members");
+        expect(list.error).toBeNull();
+        expect(
+          list.data
+            .filter(
+              (row: { email: string; source: string }) =>
+                row.email === actors.tom.email && row.source === "stripe",
+            )
+            .map((row: { is_test: boolean }) => row.is_test)
+            .sort(),
+        ).toEqual([false, true]);
+      } finally {
+        mode(false);
+      }
+    });
 
     it("keeps private progress and files isolated and requires membership on every shared read", async () => {
       const found = await nadia

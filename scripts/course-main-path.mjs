@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openCourse } from "./course-local.mjs";
 import {
@@ -22,7 +23,7 @@ const caption = "Morning sun until about ten, then shade.";
 try {
   if (output) {
     await mkdir(output, { recursive: true });
-    temporary = await mkdtemp("/private/tmp/chilli-playwright-video-");
+    temporary = await mkdtemp(join(tmpdir(), "chilli-playwright-video-"));
   }
   browser = await launch();
   context = await localContext(

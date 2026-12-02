@@ -6,16 +6,16 @@ The vault records the launch on 10 November, with joining closed until
 the Week 20 checks pass.
 
 The landing page says joining opens soon. In the app, `JOINING` is set to
-`closed` and the sign-in screen explains when founding places open. Set
-Supabase Auth's new-user sign-ups to off on the hosted project as well.
-Make the live practice account before release so the person can still
-sign in or use a sign-in link.
+`closed`, the sign-in screen explains when founding places open, and local
+Supabase Auth refuses new accounts. Before publishing, switch off new-user
+sign-ups in the hosted Supabase Auth settings. Prepare a practice account
+in that project before release.
 
 | Check | Evidence and status |
 | --- | --- |
 | Walkthrough and earlier journeys | Week 18 local main path passed. Real phone repeats for expired link, rotated photo and the chilli reaction are open. |
 | Agreed app changes | Week 17 gives the locked page a membership link. The recipe title can wrap inside its card. Verify both from the reviewed test build. |
-| Signed-out route | From the landing page, open the app sign-in. Check that visitors cannot join and that the existing practice account can sign in. The hosted check remains open. |
+| Signed-out route | From the landing page, open the app in a signed-out private window and check that it offers sign-in. Against the hosted Supabase Auth project, confirm that it refuses password sign-up and a one-time email link request for a new address. Then sign in with the prepared practice account. Complete this check before release. |
 | Data and settings | Owner checks additive migration order, separate test database, email confirmation and recovery, HTTPS, privacy and terms, supported backups including private files. Open. |
 | Stripe | Test Checkout and delivery need a Chilli test account. The demo and production Worker environments leave the checkout closed. |
 | Joining and pilot | Keep joining closed until the Week 20 security, payment and member-access checks pass. |

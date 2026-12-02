@@ -64,12 +64,38 @@ type StripeSettings = {
   databaseKey: string;
 };
 
+export function usesLiveStripe(config: Configuration) {
+  return config.APP_ENV === "production" && !config.DEMO_EMAIL;
+}
+
+/** Check the project's payment mode without using a privileged database key. */
+export async function databaseMatchesStripeMode(config: Configuration) {
+  try {
+    const response = await fetch(
+      config.SUPABASE_URL + "/rest/v1/rpc/stripe_livemode",
+      {
+        method: "POST",
+        headers: {
+          apikey: config.SUPABASE_PUBLISHABLE_KEY,
+          "Content-Type": "application/json",
+        },
+        body: "{}",
+        redirect: "error",
+        signal: AbortSignal.timeout(3000),
+      },
+    );
+    return response.ok && (await response.json()) === usesLiveStripe(config);
+  } catch {
+    return false;
+  }
+}
+
 export function stripeSettings(
   config: Configuration,
   bindings: object,
 ): StripeSettings | null {
   const env = bindings as Record<string, unknown>;
-  const livemode = config.APP_ENV === "production";
+  const livemode = usesLiveStripe(config);
   const prefix = livemode ? "CHILLI_STRIPE_LIVE_" : "CHILLI_STRIPE_TEST_";
   const key = env[prefix + "SECRET_KEY"];
   const webhookSecret = env[prefix + "WEBHOOK_SECRET"];
@@ -184,10 +210,11 @@ export function stripeMembership(
     : /^cs_test_[a-zA-Z0-9]+$/;
   return {
     async checkout(userId: string) {
-      await stripe("prices/" + settings.price, price);
+      const verifiedPrice = await stripe("prices/" + settings.price, price);
       const { data: attempt, error } = await db.rpc("open_stripe_checkout", {
         person: userId,
         chosen_price: settings.price,
+        payment_livemode: verifiedPrice.livemode,
       });
       if (error) throw new Error("CHECKOUT_UNAVAILABLE");
       if (!attempt) return null;
@@ -336,6 +363,7 @@ export function stripeMembership(
         starts: period?.starts ?? null,
         ends: period?.ends ?? null,
         was_refunded: period?.refunded ?? false,
+        payment_livemode: event.livemode,
       });
       if (error) throw new Error("STRIPE_EVENT_NOT_SAVED");
       return true;

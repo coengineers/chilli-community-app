@@ -8,13 +8,14 @@ import {
   rm,
   writeFile,
 } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const project = "chilli-public-course";
-const lock = "/private/tmp/" + project + ".lock";
+const lock = join(tmpdir(), project + ".lock");
 export const origin = "http://127.0.0.1:21925";
 const database = "http://127.0.0.1:21921";
 const fixturePath = new URL("../.local/course-accounts.json", import.meta.url);
@@ -231,7 +232,7 @@ export async function openCourse(tag, { stripe = false, source = false } = {}) {
     } catch (error) {
       if (error.status !== 1) throw error;
     }
-    cwd = await mkdtemp("/private/tmp/chilli-course-");
+    cwd = await mkdtemp(join(tmpdir(), "chilli-course-"));
     stage = "prepare " + tag;
     if (source) {
       // Source review runs the current tracked tree with the requested week’s seed shape.

@@ -19,8 +19,10 @@ import {
 } from "../../../packages/contracts/src";
 import { services, type Services } from "./composition";
 import {
+  databaseMatchesStripeMode,
   stripeMembership,
   stripeSettings,
+  usesLiveStripe,
 } from "./modules/members/infrastructure/stripe";
 import { WeekProblem } from "./modules/weeks/application/publishing";
 import { missingMessage } from "./modules/weeks/domain/publishing";
@@ -95,6 +97,8 @@ app.use("/api/*", async (c, next) => {
   const origin = c.req.header("Origin");
   if (origin && origin !== config.APP_ORIGIN)
     return c.json({ error: "Origin not allowed." }, 403);
+  if (config.APP_ENV !== "local" && !(await databaseMatchesStripeMode(config)))
+    return c.json(notOpenYet, 503);
   await next();
 });
 app.get("/api/config", (c) => {
@@ -104,7 +108,7 @@ app.get("/api/config", (c) => {
     publishableKey: config.SUPABASE_PUBLISHABLE_KEY,
     local: config.APP_ENV === "local",
     joining: config.JOINING,
-    livePayments: config.APP_ENV === "production" && !config.DEMO_EMAIL,
+    livePayments: usesLiveStripe(config),
     demo: Boolean(config.DEMO_EMAIL && config.DEMO_PASSWORD),
   });
 });
@@ -139,6 +143,8 @@ app.post("/api/demo/session", async (c) => {
 });
 app.get("/api/ready", async (c) => {
   const config = parseConfiguration(c.env);
+  if (config.APP_ENV === "local" && !(await databaseMatchesStripeMode(config)))
+    return c.json({ status: "unavailable" }, 503);
   try {
     const response = await fetch(config.SUPABASE_URL + "/auth/v1/health", {
       headers: { apikey: config.SUPABASE_PUBLISHABLE_KEY },
