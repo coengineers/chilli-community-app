@@ -11,11 +11,13 @@ their plant this week. They want to keep their progress and share a windowsill p
 
 The browser automation in `scripts/course-main-path.mjs` ran once. It used the local database and a seeded Stripe test paid period. On
 Thursday 5 November 2026 a new tester followed the same steps on their phone
-at the test address. The findings are graded below.
+at the test address. The findings are graded below. In
+an earlier check, a different tester asked for a new link after theirs
+expired and signed in successfully.
 
-| The first tester's observation | Grade and disposition | Repeat |
+| 5 November tester’s observation | Grade and disposition | Repeat |
 | --- | --- | --- |
-| Join link expired | Serious. Recover with a new link. | The first tester's retry passed. Repeat with a new and an expired link on the approved test address. |
+| Join link expired | Serious. Recover with a new link. | Repeat with a new and an expired link on the approved test address. |
 | Photo sideways | Annoying. Existing photo processing uses embedded camera orientation. | Use a rotated phone photo on the test build. Open. |
 | Chilli appeared after reload | Annoying. Check current reaction updates. | Click a chilli and see the count before reloading. Open for this build. |
 | No way to join from the locked page | Annoying. Week 17 adds the membership link. | Start locked, open membership, see £8 a month and test Checkout. |

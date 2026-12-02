@@ -79,19 +79,9 @@ export function FounderArea() {
           <h2>Who is invited first</h2>
           <p>Six invited on Tuesday 17 November. Four joined at £8 a month.</p>
         </section>
-        <section id="pilot-reminder" className="panel">
-          <h2>Tuesday reminder</h2>
-          <p>
-            From Tuesday 24 November, Priya texts every member herself on
-            Tuesday morning.
-          </p>
-        </section>
-        <section id="pilot-feedback" className="panel">
-          <h2>Feedback log</h2>
-          <p>
-            One member asked for a Tuesday reminder because they work late on
-            Mondays.
-          </p>
+        <section id="pilot-first-check-in" className="panel">
+          <h2>First check-in</h2>
+          <p>Sunday 22 November. Joins, ticks and posts are unmeasured.</p>
         </section>
       </div>
       <section aria-labelledby="weeks-title" className="area-section">
