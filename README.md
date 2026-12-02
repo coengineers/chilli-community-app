@@ -4,7 +4,7 @@ Chilli planned a six-week pilot and tracked joining, ticks and posts. The founde
 
 Joining opened after the three checks passed.
 
-Joining stays open after the Week 20 checks. The pilot runs from 17 November to 27 December, and the feedback log records people by role.
+In the course story, joining opened after the Week 20 checks passed. Follow the [Week 20 fix record](docs/course/week-20-fix-record.md#before-you-open-joining) before opening a live copy. The pilot runs from 17 November to 27 December, and the feedback log records people by role.
 
 ## Where to look
 

@@ -1,8 +1,12 @@
 import { it, expect } from "vitest";
+import {
+  exampleLegacyKey,
+  examplePublishableKey,
+} from "../fixtures/supabase-key";
 import { parseConfiguration } from "../../packages/config/src";
 const base = {
   SUPABASE_URL: "http://127.0.0.1:21921",
-  SUPABASE_PUBLISHABLE_KEY: "REPLACE_WITH_TEST_FIXTURE",
+  SUPABASE_PUBLISHABLE_KEY: examplePublishableKey,
   APP_ORIGIN: "http://127.0.0.1:21925",
   APP_ENV: "local",
 };
@@ -44,4 +48,18 @@ it("accepts the public demo's shared login, and only as a pair", () => {
   expect(() =>
     parseConfiguration({ ...base, DEMO_EMAIL: "demo@example.test" }),
   ).toThrow();
+});
+
+it("accepts legacy anonymous keys and rejects unsupported values", () => {
+  const legacy = exampleLegacyKey("anon");
+  const withKey = (key: string) =>
+    parseConfiguration({ ...base, SUPABASE_PUBLISHABLE_KEY: key });
+  expect(withKey(legacy).SUPABASE_PUBLISHABLE_KEY).toBe(legacy);
+  for (const key of [
+    "unrecognised".repeat(3),
+    "header.invalid-payload.signature",
+    exampleLegacyKey("authenticated"),
+  ]) {
+    expect(() => withKey(key)).toThrow("CONFIGURATION_INVALID");
+  }
 });
