@@ -10,7 +10,8 @@
 
 Repeat with one active account and one locked account on the approved phone build.
 Then walk the public demo as read-only and confirm that its password never leaves
-the server. Hosted phone checks remain open. Local suite evidence is in the
+the server. In the course story, the phone checks at the test address
+passed on 16 November 2026. Local suite evidence is in the
 course rework report and `scripts/course-security.mjs`.
 
 ## Before you open joining
