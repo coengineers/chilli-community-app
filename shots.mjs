@@ -546,12 +546,13 @@ try {
         await signOut(page);
         await go(page, "/founder-area");
         await signIn(page, course, "priya");
-        for (const [name, id] of [
-          ["05-pilot-invitations", "invitations"],
-          ["06-tuesday-reminder", "reminder"],
-          ["07-feedback-log", "feedback"],
-        ])
-          await shot(name, { target: page.locator("#pilot-" + id) });
+        const invitations = page.locator("#pilot-invitations");
+        await expect(invitations).toContainText("Six invited");
+        await expect(invitations).toContainText("Four joined");
+        await shot("05-pilot-invitations", { target: invitations });
+        const firstCheckIn = page.locator("#pilot-first-check-in");
+        await expect(firstCheckIn).toContainText("unmeasured");
+        await shot("06-first-check-in", { target: firstCheckIn });
       }
       if (width === 1280 && [15, 16, 18, 20].includes(week))
         await cleanActivity(course);
