@@ -236,7 +236,7 @@ it("blocks hosted configuration and data routes when the payment mode differs", 
   ]) {
     const refused = await app.request(hosted.APP_ORIGIN + path, {}, hosted);
     expect(refused.status).toBe(503);
-    expect((await refused.json()).state).toBe("not-open-yet");
+    expect(await refused.json()).toMatchObject({ state: "not-open-yet" });
   }
   expect(provider.mock.calls).toHaveLength(3);
   provider.mockImplementation(async () => Response.json(true));
@@ -246,5 +246,5 @@ it("blocks hosted configuration and data routes when the payment mode differs", 
     hosted,
   );
   expect(allowed.status).toBe(200);
-  expect((await allowed.json()).livePayments).toBe(true);
+  expect(await allowed.json()).toMatchObject({ livePayments: true });
 });
