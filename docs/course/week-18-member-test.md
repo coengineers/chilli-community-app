@@ -1,7 +1,7 @@
 # Week 18 | Acceptance test
 
 Member story: a new member has joined and wants to know what to cook and do for
-their plant this week. They want to keep her progress and share a windowsill photo.
+their plant this week. They want to keep their progress and share a windowsill photo.
 
 | Goal on the member's phone | What should happen | 390 px Chrome, local |
 | --- | --- | --- |
@@ -9,9 +9,9 @@ their plant this week. They want to keep her progress and share a windowsill pho
 | Find this week’s three things | Recipe and ingredients, playable video and a plant job, within the screen | Pass |
 | Tick the recipe and post a photo | See the saved tick and post after a reload | Pass |
 
-The browser automation in `scripts/course-main-path.mjs` ran once. It used the local database and a seeded Stripe test paid period. A new
-physical-phone walkthrough on an approved hosted address is open. The earlier
-walkthrough is evidence from the first tester and a different build.
+The browser automation in `scripts/course-main-path.mjs` ran once. It used the local database and a seeded Stripe test paid period. On
+Thursday 5 November 2026 a new tester followed the same steps on their phone
+at the test address. The findings are graded below.
 
 | The first tester's observation | Grade and disposition | Repeat |
 | --- | --- | --- |
