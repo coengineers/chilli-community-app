@@ -22,4 +22,8 @@ the founder explicitly requested local click-through approval before pushing. Do
 
 After approval, prove the learner-owned £0 Cloudflare/Supabase route, OAuth, RLS, files, quota/pause behaviour, backup recovery and CI. Separate local/UAT/production identity, files, database and secrets. Configure actual HTTPS origins and provider URLs; the checked-in loopback values must never serve a hosted app. No hosted service-role key is needed by the runtime.
 
+Set `SUPABASE_PUBLISHABLE_KEY` to the project's publishable key or its legacy
+`anon` key. A secret key or legacy `service_role` key in this field makes the
+app refuse configuration and readiness. Keep privileged keys server-side.
+
 Current hosted configuration and deployment automation are incomplete. The app is not yet W00 review-ready.

@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { examplePublishableKey } from "../fixtures/supabase-key";
 import { accountService } from "../../apps/api/src/modules/account/application/service";
 import { normaliseDisplayName } from "../../apps/api/src/modules/account/domain/profile";
 import { profileInput, fileName } from "../../packages/contracts/src";
@@ -36,7 +37,7 @@ it("refuses local mode pointing to production and insecure hosted configuration"
   expect(() =>
     parseConfiguration({
       SUPABASE_URL: "https://project.example.test",
-      SUPABASE_PUBLISHABLE_KEY: "x".repeat(30),
+      SUPABASE_PUBLISHABLE_KEY: examplePublishableKey,
       APP_ORIGIN: "http://localhost:21925",
       APP_ENV: "local",
     }),
@@ -44,7 +45,7 @@ it("refuses local mode pointing to production and insecure hosted configuration"
   expect(() =>
     parseConfiguration({
       SUPABASE_URL: "http://example.com",
-      SUPABASE_PUBLISHABLE_KEY: "x".repeat(30),
+      SUPABASE_PUBLISHABLE_KEY: examplePublishableKey,
       APP_ORIGIN: "https://example.com",
       APP_ENV: "production",
     }),
