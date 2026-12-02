@@ -2,7 +2,7 @@
 
 Long recipe titles now wrap on narrow screens. Chilli wrote down what to check before release, including joining, sign-in, recovery and a way back if the release fails.
 
-Joining is closed. The sign-in screen says so and sign-up is off.
+The app and local Supabase Auth have joining closed. Before release, switch off new-user sign-ups in the hosted Supabase Auth settings and complete the signed-out checks in the [launch record](docs/course/week-19-launch.md).
 
 ## Where to look
 

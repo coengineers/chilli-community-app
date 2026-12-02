@@ -30,7 +30,7 @@ pnpm dev:api
 pnpm dev
 ```
 
-Open **http://127.0.0.1:21925**. Select **Create an account**, enter a made-up email and a practice password of at least 12 characters. Local email confirmation is disabled only in the local Supabase configuration. No live email is sent.
+Open **http://127.0.0.1:21925**. Sign in with the prepared practice account from `.local/reviewer.json` that `pnpm run setup` created. Local email confirmation is disabled only in the local Supabase configuration. No live email is sent.
 
 Try adding your name, saving a practice file, downloading it, signing out and signing back in. The app uses the local database, identity service and private storage. Closing the browser does not erase saved work. The local email inbox at http://127.0.0.1:21923 lets you test password recovery.
 
