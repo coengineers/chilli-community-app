@@ -80,7 +80,7 @@ export async function databaseMatchesStripeMode(config: Configuration) {
           "Content-Type": "application/json",
         },
         body: "{}",
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.timeout(3000),
       },
     );
@@ -133,7 +133,7 @@ function stripeRequest(settings: StripeSettings, request = fetch) {
         ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
       },
       signal: AbortSignal.timeout(8000),
-      redirect: "error",
+      redirect: "manual",
     });
     if (!response.ok) throw new Error("STRIPE_UNAVAILABLE");
     const object = shape.parse(await response.json());

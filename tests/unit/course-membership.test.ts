@@ -63,8 +63,11 @@ describe.skipIf(!process.env.CHILLI_COURSE_SECURITY)(
     afterEach(() => vi.unstubAllGlobals());
 
     it("keeps test payments and reservations out of live membership", async () => {
-      const member = async () =>
-        (await tom.rpc("my_access").single()).data?.member;
+      const member = async () => {
+        const { data, error } = await tom.rpc("my_access").single();
+        expect(error).toBeNull();
+        return (data as { member: boolean } | null)?.member;
+      };
       const mode = (live: boolean) =>
         execFileSync(
           "docker",
