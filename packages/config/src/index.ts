@@ -1,7 +1,21 @@
 import { z } from "zod";
+
+function isPublishableKey(key: string) {
+  if (/^sb_publishable_[A-Za-z0-9_-]{16,}$/.test(key)) return true;
+  // Legacy Supabase public API keys are JWTs with the anon role.
+  if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(key))
+    return false;
+  try {
+    const payload = key.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(payload))?.role === "anon";
+  } catch {
+    return false;
+  }
+}
+
 export const configuration = z.object({
   SUPABASE_URL: z.string().url(),
-  SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
+  SUPABASE_PUBLISHABLE_KEY: z.string().refine(isPublishableKey),
   APP_ORIGIN: z.string().url(),
   APP_ENV: z.enum(["local", "uat", "production"]),
   // The public demo only: the one shared member login, issued as a read-only session.
