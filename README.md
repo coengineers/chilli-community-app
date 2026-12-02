@@ -11,7 +11,7 @@ Members can add a photo and a note to the shared windowsill, see other membersâ€
 
 ## How it was checked
 
-The course captured the post and shared view locally. The done test covers what another member can see and what only the author can do. A physical phone try remained open.
+The course captured the post and shared view locally. The done test covers what another member can see and what only the author can do. Both done tests passed on the tester's phone, with no help, on 31 October 2026.
 
 ## What comes next
 
