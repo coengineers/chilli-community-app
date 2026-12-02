@@ -22,6 +22,9 @@ Each copy lives in accounts its founder owns: the code on GitHub, the database o
 
 - `pnpm run online` builds the app and puts it on the copy's free Cloudflare address, using the `online` block in `wrangler.jsonc`. Rename `my-app-test` in that block to the app's own name first.
 - Three settings are typed once into the hosting's own settings and kept on every update: `APP_ORIGIN` (the app's own address), `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. None of them is written in the code. Until they are set, `/api/health` answers and everything else says it cannot connect.
+  Set `SUPABASE_PUBLISHABLE_KEY` to the project's publishable key or its legacy
+  `anon` key. A secret key or legacy `service_role` key in this field makes the
+  app refuse configuration and readiness. Keep privileged keys server-side.
 - The database is set up from `supabase/migrations/`, in date order: with `supabase db push` against the founder's own project, or by running each file in the project's SQL editor. Never use `supabase config push`: the checked-in settings are for the local copy (email confirmation is off there).
 - In the project's sign-in settings, the site address is the app's own address and its `/account` page is an allowed return address. Keep email confirmation on.
 - The loopback values in `wrangler.jsonc` must never serve a hosted app. No hosted service-role key is needed by the runtime.
