@@ -11,7 +11,7 @@ Chilli put its wordmark, colours and welcome copy into the base app. Members cou
 
 ## How it was checked
 
-The course run opened Home and My account with local practice accounts. Hosted email, recovery and a physical phone check remained open.
+On 26 October 2026 the founder signed up at the test address on a phone as a practice member and opened Home and My account.
 
 ## What comes next
 
