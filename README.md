@@ -2,7 +2,7 @@
 
 Chilli moved the week’s media behind a membership check. The app reuses an open Checkout session and clears saved screen data when one account replaces another in the same browser. The database also tightens access to member records.
 
-Joining opened after the three checks passed.
+In the course story, joining opened after the Week 20 checks passed. Follow the [Week 20 fix record](docs/course/week-20-fix-record.md#before-you-open-joining) before opening a live copy.
 
 ## Where to look
 

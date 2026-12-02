@@ -1,11 +1,15 @@
 import { it, expect, vi, afterEach } from "vitest";
+import {
+  exampleLegacyKey,
+  examplePublishableKey,
+} from "../fixtures/supabase-key";
 import app from "../../apps/api/src/index";
 import { readFileSync } from "node:fs";
 const env = {
   APP_ENV: "local",
   APP_ORIGIN: "http://127.0.0.1:21925",
   SUPABASE_URL: "http://127.0.0.1:21921",
-  SUPABASE_PUBLISHABLE_KEY: "REPLACE_WITH_TEST_FIXTURE",
+  SUPABASE_PUBLISHABLE_KEY: examplePublishableKey,
 };
 afterEach(() => vi.unstubAllGlobals());
 it("returns liveness without contacting a provider, with no-store and request ID", async () => {
@@ -191,4 +195,56 @@ it("refuses every change from the demo member before anything is written", async
   });
   // Only the sign-in check was made: no write reached the database.
   expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it("rejects privileged keys before readiness or public configuration can use them", async () => {
+  const provider = vi.fn();
+  vi.stubGlobal("fetch", provider);
+  const privilegedKeys = [
+    exampleLegacyKey("service_role"),
+    "sb_" + "secret_" + "x".repeat(24),
+  ];
+  for (const key of privilegedKeys) {
+    for (const endpoint of ["config", "ready"]) {
+      const response = await app.request(
+        "http://127.0.0.1/api/" + endpoint,
+        {},
+        { ...env, SUPABASE_PUBLISHABLE_KEY: key },
+      );
+      expect(response.status).toBe(503);
+      const body = await response.text();
+      expect(body.includes(key)).toBe(false);
+      expect(body.includes("publishableKey")).toBe(false);
+    }
+  }
+  expect(provider).not.toHaveBeenCalled();
+});
+
+it("blocks hosted configuration and data routes when the payment mode differs", async () => {
+  const hosted = {
+    ...env,
+    APP_ENV: "production",
+    APP_ORIGIN: "https://app.example.test",
+    SUPABASE_URL: "https://database.example.test",
+  };
+  const provider = vi.fn(async () => Response.json(false));
+  vi.stubGlobal("fetch", provider);
+  for (const path of [
+    "/api/config",
+    "/api/ready",
+    "/api/week-media/practice-week.mp4",
+  ]) {
+    const refused = await app.request(hosted.APP_ORIGIN + path, {}, hosted);
+    expect(refused.status).toBe(503);
+    expect((await refused.json()).state).toBe("not-open-yet");
+  }
+  expect(provider.mock.calls).toHaveLength(3);
+  provider.mockImplementation(async () => Response.json(true));
+  const allowed = await app.request(
+    hosted.APP_ORIGIN + "/api/config",
+    {},
+    hosted,
+  );
+  expect(allowed.status).toBe(200);
+  expect((await allowed.json()).livePayments).toBe(true);
 });

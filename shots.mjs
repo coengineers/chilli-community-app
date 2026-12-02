@@ -1,4 +1,5 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { openCourse } from "./scripts/course-local.mjs";
@@ -192,7 +193,7 @@ async function createPost(page, stack) {
     .fill(caption);
 }
 const landingPreview = async (stack) => {
-  const temporary = await mkdtemp("/private/tmp/chilli-landing-");
+  const temporary = await mkdtemp(join(tmpdir(), "chilli-landing-"));
   const path = join(temporary, "index.html");
   const original = await readFile(process.env.CHILLI_LANDING_HTML, "utf8");
   const fonts = await Promise.all(

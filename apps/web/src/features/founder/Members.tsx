@@ -32,7 +32,7 @@ function statusWords(m: Member) {
   );
 }
 function fromWords(m: Member) {
-  if (m.source === "stripe") return "Stripe test";
+  if (m.source === "stripe") return m.isTest ? "Stripe test" : "Stripe live";
   if (m.source === "practice") return "Practice, on this computer";
   return m.isTest ? "Gumroad (a test sale)" : "Gumroad";
 }
@@ -63,7 +63,10 @@ export function Members() {
         ) : members.data.length ? (
           <ul className="member-list">
             {members.data.map((m) => (
-              <li key={m.source + m.email} className={"member-row " + m.status}>
+              <li
+                key={m.source + ":" + m.isTest + ":" + m.email}
+                className={"member-row " + m.status}
+              >
                 <span className="member-email">{m.email}</span>
                 <span className="member-fact">
                   <span className="member-label">Joined</span>
@@ -81,9 +84,7 @@ export function Members() {
             ))}
           </ul>
         ) : (
-          <p className="panel">
-            No members yet.
-          </p>
+          <p className="panel">No members yet.</p>
         )}
       </section>
     </>
