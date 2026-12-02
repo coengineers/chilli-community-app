@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
+import windowsillPost from "../supabase/demo/course-windowsill-post.json" with { type: "json" };
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const project = "chilli-public-course";
@@ -52,7 +53,7 @@ async function seed(admin, cwd, week) {
   const names = {
     priya: "Priya",
     nadia: "Nadia S.",
-    tom: "Tom H.",
+    tom: week >= 16 ? windowsillPost.author : "Tom H.",
     megan: "Megan R.",
     jo: "Jo",
     dee: "Dee",
@@ -120,7 +121,7 @@ async function seed(admin, cwd, week) {
     const people = [
       [
         "tom",
-        "That’s him, on the bathroom windowsill. Still no flowers. Can everyone see this, or just the club?",
+        windowsillPost.caption,
         photo,
         "image/jpeg",
       ],

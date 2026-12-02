@@ -72,6 +72,3 @@ export async function setTick(page, section) {
   await expect(control).toBeEnabled();
   await expect(control).toBeChecked();
 }
-
-export const tomCaption =
-  "That’s him, on the bathroom windowsill. Still no flowers. Can everyone see this, or just the club?";

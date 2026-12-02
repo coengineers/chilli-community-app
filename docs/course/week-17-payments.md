@@ -16,12 +16,15 @@ and `checkout.session.expired` at `/api/stripe/webhook`. Keep this database sepa
 from live membership data. The Worker uses the Stripe 2024-06-20 API object shape.
 The current production and public demo Worker configurations cannot activate test Checkout.
 
-Signup and closing checks for the lab stay open until a real test Stripe account,
-matching webhook destination and approved test address exist. A network failure
+On Monday 2 November 2026, after the merge, a Stripe test payment on my
+phone at the test address opened This week, and an ended member saw the locked
+page.
+
+A network failure
 during checkout creation keeps a reservation. Retrying reuses it and Stripe's
 idempotency window; an unresolved reservation needs reconciliation in the test
 dashboard before an owner releases it. A full refund ends access for the refunded
-period. Priya still handles the refund and stops future renewals in Stripe.
+period. I still give refunds and stop future renewals in Stripe by hand.
 
 ## Opening day
 

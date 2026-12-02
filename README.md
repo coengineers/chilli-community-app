@@ -1,10 +1,8 @@
 # Week 21 | Open the pilot
 
-Chilli planned a six-week pilot and tracked joining, ticks and posts. The founder’s area records six invitations and four joins. A member asked for a Tuesday reminder, so the founder added it to their plan and sends it by hand.
+Chilli planned a six-week pilot and tracked joining, ticks and posts. The founder’s area records six invitations and four joins.
 
-Joining opened after the three checks passed.
-
-In the course story, joining opened after the Week 20 checks passed. Follow the [Week 20 fix record](docs/course/week-20-fix-record.md#before-you-open-joining) before opening a live copy. The pilot runs from 17 November to 27 December, and the feedback log records people by role.
+In the course story, joining opened after the Week 20 checks passed. Follow the [Week 20 hardening record](docs/course/week-20-hardening.md#before-you-open-joining) before opening a live copy. The pilot runs from 17 November to 27 December, and the feedback log records people by role.
 
 ## Where to look
 
