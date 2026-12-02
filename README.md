@@ -12,7 +12,7 @@ The app and local Supabase Auth have joining closed. Before release, switch off 
 
 ## How it was checked
 
-The release notes carry forward the local browser pass from Week 18. The revised recipe title and signed-out route still needed a hosted phone check.
+In the course story, the fixes and earlier journeys passed on a phone at the test address before release. The live address passed its signed-out check on 11 November 2026.
 
 The local course runner requires macOS and `lsof`.
 

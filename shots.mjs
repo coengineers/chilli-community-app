@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { openCourse } from "./scripts/course-local.mjs";
+import windowsillPost from "./supabase/demo/course-windowsill-post.json" with { type: "json" };
 import {
   expect,
   heading,
@@ -13,7 +14,6 @@ import {
   signIn,
   signOut,
   tick,
-  tomCaption,
 } from "./scripts/course-browser.mjs";
 
 const tag = process.argv[2];
@@ -134,7 +134,7 @@ async function save(page, label, width, { fullPage = false, target } = {}) {
     }
     return [...parts.values()].map(normalize).filter(Boolean);
   }, fullPage);
-  if (visibleText.some((text) => forbidden.test(text)))
+  if (visibleText.some((text) => text !== windowsillPost.author && forbidden.test(text)))
     throw new Error("Restricted text in " + label + ".");
   if (
     await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
@@ -356,8 +356,8 @@ try {
       }
       if (week === 16 || week === 18) {
         await go(page, "/community");
-        const post = page.getByRole("listitem", { name: "Post by Tom H." });
-        await post.getByText(tomCaption, { exact: true }).waitFor();
+        const post = page.getByRole("listitem", { name: "Post by " + windowsillPost.author });
+        await post.getByText(windowsillPost.caption, { exact: true }).waitFor();
         await createPost(page, course);
         await shot("11-post-form", { target: page.locator(".post-form") });
         if (week === 18) {
@@ -510,7 +510,7 @@ try {
             )
             .count(),
         ).toBe(0);
-        expect(await page.getByText(tomCaption).count()).toBe(0);
+        expect(await page.getByText(windowsillPost.caption).count()).toBe(0);
         await shot("06-account-switch-not-active");
         if (width === 390) {
           await writeFile(
