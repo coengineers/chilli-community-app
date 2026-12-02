@@ -1,10 +1,14 @@
 import { it, expect, vi, afterEach } from "vitest";
+import {
+  exampleLegacyKey,
+  examplePublishableKey,
+} from "../fixtures/supabase-key";
 import app from "../../apps/api/src/index";
 const env = {
   APP_ENV: "local",
   APP_ORIGIN: "http://127.0.0.1:4310",
   SUPABASE_URL: "http://127.0.0.1:58321",
-  SUPABASE_PUBLISHABLE_KEY: "REPLACE_WITH_TEST_FIXTURE",
+  SUPABASE_PUBLISHABLE_KEY: examplePublishableKey,
 };
 afterEach(() => vi.unstubAllGlobals());
 it("returns liveness without contacting a provider, with no-store and request ID", async () => {
@@ -72,4 +76,27 @@ it("public configuration exposes only the deliberately public allowlist", async 
 it("requires a bearer token on private endpoints", async () => {
   const response = await app.request("http://127.0.0.1/api/files", {}, env);
   expect(response.status).toBe(401);
+});
+
+it("rejects privileged keys before readiness or public configuration can use them", async () => {
+  const provider = vi.fn();
+  vi.stubGlobal("fetch", provider);
+  const privilegedKeys = [
+    exampleLegacyKey("service_role"),
+    "sb_" + "secret_" + "x".repeat(24),
+  ];
+  for (const key of privilegedKeys) {
+    for (const endpoint of ["config", "ready"]) {
+      const response = await app.request(
+        "http://127.0.0.1/api/" + endpoint,
+        {},
+        { ...env, SUPABASE_PUBLISHABLE_KEY: key },
+      );
+      expect(response.status).toBe(503);
+      const body = await response.text();
+      expect(body.includes(key)).toBe(false);
+      expect(body.includes("publishableKey")).toBe(false);
+    }
+  }
+  expect(provider).not.toHaveBeenCalled();
 });
